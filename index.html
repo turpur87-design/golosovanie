@@ -28,6 +28,24 @@
             position: relative;
         }
 
+        /* Живой фоновый свет / кастомный фон */
+        .custom-bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            display: none;
+            pointer-events: none;
+        }
+        .custom-bg-layer::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(7, 7, 11, 0.58);
+        }
+
         .ambient-bg {
             position: fixed;
             inset: 0;
@@ -279,7 +297,7 @@
         }
         .qr-box img, .qr-box canvas { width: 100% !important; height: 100% !important; border-radius: 8px; }
         .qr-title { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
-        .qr-desc { font-size: 13.5px; color: var(--text-dim); line-height: 1.45; margin-bottom: 12px; }
+        .qr-desc { font-size: 13.5px; color: var(--text-dim); line-height: 1.45; margin-bottom: 0; }
         .qr-url {
             font-family: monospace;
             font-size: 11.5px;
@@ -408,7 +426,8 @@
     </style>
 </head>
 <body>
-    <div class="ambient-bg">
+    <div id="custom-bg-layer" class="custom-bg-layer"></div>
+    <div id="ambient-bg" class="ambient-bg">
         <div class="orb orb-1"></div>
         <div class="orb orb-2"></div>
         <div class="orb orb-3"></div>
@@ -430,8 +449,8 @@
                     <div class="total-votes-label">Всего голосов</div>
                     <div id="total-votes-num" class="total-votes-num">0</div>
                 </div>
-                <button type="button" class="icon-btn" onclick="toggleFullscreen()" title="Полноэкранный режим">⛶ Экран</button>
-                <a href="./admin.html" class="icon-btn" title="Админ-панель">⚙️ Админка</a>
+                <button type="button" id="btn-fullscreen" class="icon-btn" onclick="toggleFullscreen()" title="Полноэкранный режим">⛶ Экран</button>
+                <a href="./admin.html" id="btn-admin-link" class="icon-btn" title="Админ-панель">⚙️ Админка</a>
             </div>
         </header>
 
@@ -444,7 +463,6 @@
                     <div id="qr-box" class="qr-box"></div>
                     <div class="qr-title">Ваш голос решает!</div>
                     <div class="qr-desc">Наведите камеру телефона на QR-код, выберите участника и следите за рейтингом на экране</div>
-                    <div id="qr-url-text" class="qr-url">Загрузка ссылки...</div>
                 </div>
             </aside>
         </div>
@@ -464,6 +482,15 @@
     <div id="vote-toast" class="vote-toast"></div>
 
     <script>
+        // В режиме LED-экрана (?led=1) скрываем все служебные кнопки, оставляя только чистый рейтинг и QR
+        const isLedMode = new URLSearchParams(window.location.search).get('led') === '1';
+        if (isLedMode) {
+            const fsBtn = document.getElementById('btn-fullscreen');
+            const admBtn = document.getElementById('btn-admin-link');
+            if (fsBtn) fsBtn.style.display = 'none';
+            if (admBtn) admBtn.style.display = 'none';
+        }
+
         let lastQrUrl = '';
         let toastTimer = null;
         let lastRoundId = null;
@@ -518,8 +545,6 @@
             if (!url || url === lastQrUrl) return;
             lastQrUrl = url;
             const qrBox = document.getElementById('qr-box');
-            const urlText = document.getElementById('qr-url-text');
-            if (urlText) urlText.textContent = url;
             if (!qrBox || typeof QRCode === 'undefined') return;
             qrBox.innerHTML = '';
             new QRCode(qrBox, {
@@ -532,7 +557,23 @@
             });
         }
 
+        function applyBackground(customBgUrl) {
+            const customLayer = document.getElementById('custom-bg-layer');
+            const ambientLayer = document.getElementById('ambient-bg');
+            if (!customLayer || !ambientLayer) return;
+            if (customBgUrl && String(customBgUrl).trim()) {
+                customLayer.style.backgroundImage = `url("${String(customBgUrl).trim()}")`;
+                customLayer.style.display = 'block';
+                ambientLayer.style.display = 'none';
+            } else {
+                customLayer.style.display = 'none';
+                customLayer.style.backgroundImage = '';
+                ambientLayer.style.display = 'block';
+            }
+        }
+
         function renderState(nom, cfg, lastEvent) {
+            applyBackground(cfg.customBgUrl);
             document.getElementById('event-title').textContent = nom.title || 'ГОЛОСОВАНИЕ';
             document.getElementById('event-subtitle').textContent = nom.subtitle || '';
 
@@ -559,8 +600,6 @@
                     const votes = Number(c.votes) || 0;
                     const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
                     const barWidth = totalVotes > 0 ? Math.max(4, Math.round((votes / maxVotes) * 100)) : 0;
-                    const rankLabel = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : (idx + 1)));
-                    const rankClass = idx < 3 ? `rank-${idx + 1}` : '';
                     const isNew = lastEvent && lastEvent.candidateId === c.id;
                     const color = c.color || '#f59e0b';
 
@@ -570,7 +609,6 @@
 
                     return `
                         <div class="cand-card ${idx === 0 && votes > 0 ? 'is-leader' : ''} ${isNew ? 'pulse-new' : ''}">
-                            <div class="rank-badge ${rankClass}">${rankLabel}</div>
                             <div class="avatar-wrap" style="border-color: ${escapeHtml(color)}88;">${avatarHtml}</div>
                             <div class="cand-info">
                                 <div class="cand-top-row">
@@ -673,6 +711,14 @@
                 console.warn('Ошибка синхронизации с облаком:', e);
             }
         }
+
+        // Мгновенный отклик от админки в том же браузере (для режима 2-го экрана)
+        try {
+            const bc = new BroadcastChannel('trendum_voting_sync');
+            bc.onmessage = (ev) => {
+                if (ev.data === 'refresh') syncFromCloud();
+            };
+        } catch (_) {}
 
         syncFromCloud();
         setInterval(syncFromCloud, 1800);

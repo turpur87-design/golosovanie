@@ -134,7 +134,8 @@
         <div class="top-bar">
             <h1>⚙️ Пульт управления шоу и номинациями</h1>
             <div class="nav-links">
-                <a href="./index.html" target="_blank" class="btn btn-gold">📺 Большой экран</a>
+                <button type="button" class="btn btn-gold" onclick="openLedWindow()">📺 Окно для LED-экрана (без кнопок)</button>
+                <a href="./index.html" target="_blank" class="btn btn-dark">🖥️ Обычный экран</a>
                 <a href="./vote.html" target="_blank" class="btn btn-dark">📱 Страница гостя</a>
             </div>
         </div>
@@ -198,8 +199,26 @@
             </div>
         </div>
 
-        <!-- ОБЩИЕ НАСТРОЙКИ -->
+        <!-- ОБЩИЕ НАСТРОЙКИ И ФОН -->
         <div class="card">
+            <h2>🖼️ Фоновая картинка для большого экрана</h2>
+            <div class="field">
+                <label>Загрузите свою картинку (или оставьте пустым для стандартного анимированного фона):</label>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                    <input type="text" id="cfg-bg-url" placeholder="Ссылка на фон или загрузите файл..." style="flex:1; min-width:220px;" oninput="cfg.customBgUrl = this.value.trim(); updateBgPreview();">
+                    <label class="btn btn-gold" style="margin:0;">
+                        📁 Загрузить фон
+                        <input type="file" accept="image/*" style="display:none;" onchange="uploadBgPhoto(event)">
+                    </label>
+                    <button type="button" class="btn btn-danger" onclick="clearBgPhoto()">🗑️ Удалить фон</button>
+                </div>
+                <div id="bg-preview-box" style="margin-top:10px; display:none;">
+                    <img id="bg-preview-img" src="" style="max-width:260px; max-height:130px; border-radius:12px; border:1px solid var(--border); object-fit:cover;">
+                </div>
+            </div>
+
+            <hr style="border:none; border-top:1px solid var(--border); margin: 18px 0;">
+
             <h2>🔧 Общие настройки</h2>
             <div class="field">
                 <label>Своя ссылка для QR-кода (оставьте пустым для авто-определения):</label>
@@ -253,6 +272,8 @@
             document.getElementById('nom-open').checked = nom.isOpen !== false;
 
             document.getElementById('cfg-custom-url').value = cfg.customVoteUrl || '';
+            document.getElementById('cfg-bg-url').value = cfg.customBgUrl || '';
+            updateBgPreview();
             document.getElementById('cfg-one-vote').checked = cfg.oneVotePerDevice !== false;
             document.getElementById('cfg-show-phone').checked = cfg.showResultsOnPhone !== false;
 
@@ -412,16 +433,85 @@
             await saveAll('🔄 Голоса текущей номинации сброшены!');
         }
 
+        function openLedWindow() {
+            window.open('./index.html?led=1', 'TrendumLedScreen', 'width=1280,height=720,menubar=no,toolbar=no,location=no,status=no');
+        }
+
+        function updateBgPreview() {
+            const url = (document.getElementById('cfg-bg-url')?.value || '').trim();
+            const box = document.getElementById('bg-preview-box');
+            const img = document.getElementById('bg-preview-img');
+            if (!box || !img) return;
+            if (url) {
+                img.src = url;
+                box.style.display = 'block';
+            } else {
+                img.src = '';
+                box.style.display = 'none';
+            }
+        }
+
+        function uploadBgPhoto(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const st = document.getElementById('save-status');
+            if (st) st.textContent = '⏳ Загрузка фона...';
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 1600, maxH = 900;
+                    let w = img.width, h = img.height;
+                    const ratio = Math.min(maxW / w, maxH / h, 1);
+                    w = Math.round(w * ratio);
+                    h = Math.round(h * ratio);
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    canvas.toBlob(async (blob) => {
+                        try {
+                            const url = await VotingCloud.uploadCandidatePhoto(blob, 'bg');
+                            cfg.customBgUrl = url;
+                            document.getElementById('cfg-bg-url').value = url;
+                            updateBgPreview();
+                            await saveAll('🖼️ Новый фон сохранён и применён на экран!');
+                        } catch (err) {
+                            alert('Ошибка загрузки фона: ' + err.message);
+                        }
+                    }, 'image/jpeg', 0.82);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        async function clearBgPhoto() {
+            cfg.customBgUrl = '';
+            const inp = document.getElementById('cfg-bg-url');
+            if (inp) inp.value = '';
+            updateBgPreview();
+            await saveAll('🗑️ Фон удалён — возвращён стандартный дизайн!');
+        }
+
         async function saveAll(customMsg) {
             const st = document.getElementById('save-status');
             if (st) st.textContent = '⏳ Сохранение...';
             cfg.customVoteUrl = document.getElementById('cfg-custom-url').value.trim();
+            cfg.customBgUrl = document.getElementById('cfg-bg-url').value.trim();
             cfg.oneVotePerDevice = document.getElementById('cfg-one-vote').checked;
             cfg.showResultsOnPhone = document.getElementById('cfg-show-phone').checked;
 
             try {
                 cfg = await VotingCloud.saveVotingConfig(cfg);
                 renderAdmin();
+                try {
+                    const bc = new BroadcastChannel('trendum_voting_sync');
+                    bc.postMessage('refresh');
+                    bc.close();
+                } catch (_) {}
                 if (st) {
                     st.textContent = customMsg || '✅ Сохранено и обновлено на всех экранах!';
                     setTimeout(() => st.textContent = '', 3500);

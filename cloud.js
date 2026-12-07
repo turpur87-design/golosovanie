@@ -11,6 +11,7 @@
         oneVotePerDevice: true,
         showResultsOnPhone: true,
         customVoteUrl: '',
+        customBgUrl: '',
         nominations: [
             {
                 id: 'nom_tamada',
@@ -132,8 +133,8 @@
         return true;
     }
 
-    async function uploadCandidatePhoto(blob) {
-        const filePath = `voting/photos/cand_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.jpg`;
+    async function uploadCandidatePhoto(blob, prefix = 'cand') {
+        const filePath = `voting/photos/${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.jpg`;
         const r = await fetch(`${SB_URL}/storage/v1/object/${SB_BUCKET}/${filePath}`, {
             method: 'POST',
             headers: {
