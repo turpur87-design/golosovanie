@@ -150,6 +150,9 @@
                 <button type="button" class="btn btn-blue" onclick="nextNomination()" style="font-size: 15px; padding: 13px 22px;">
                     ➡️ ДАЛЬШЕ (Следующая номинация)
                 </button>
+                <button type="button" class="btn btn-dark" onclick="startTiebreakerRound()" style="font-size: 14px; padding: 13px 18px; border-color: rgba(245, 158, 11, 0.45); color: var(--gold-light);">
+                    ⚔️ Повторный раунд (при ничьей)
+                </button>
                 <button type="button" id="btn-back-to-live" class="btn btn-dark" onclick="resumeLiveFromWinner()" style="display:none;">
                     ↩️ Вернуться к графику голосов
                 </button>
@@ -431,6 +434,83 @@
             cfg.isWinnerScreen = false;
             renderAdmin();
             await saveAll('🔄 Голоса текущей номинации сброшены!');
+        }
+
+        async function startTiebreakerRound() {
+            const nom = getActiveNom();
+            if (!nom) return;
+            const list = nom.candidates || [];
+            if (list.length < 2) {
+                alert('Для повторного раунда должно быть минимум 2 участника.');
+                return;
+            }
+
+            const st = document.getElementById('save-status');
+            if (st) st.textContent = '⏳ Проверка голосов в облаке...';
+
+            try {
+                const roundId = nom.roundId || nom.id || 'r1';
+                const votesList = await VotingCloud.getVotesList(roundId);
+                const counts = {};
+                votesList.forEach(v => {
+                    counts[v.candidateId] = (counts[v.candidateId] || 0) + 1;
+                });
+
+                const withVotes = list.map(c => ({
+                    ...c,
+                    actualVotes: counts[c.id] !== undefined ? counts[c.id] : (Number(c.votes) || 0)
+                }));
+                const maxVotes = Math.max(0, ...withVotes.map(c => c.actualVotes));
+                if (maxVotes === 0) {
+                    if (st) st.textContent = '';
+                    alert('Пока нет ни одного голоса (0). Сначала проведите голосование!');
+                    return;
+                }
+
+                const tiedLeaders = withVotes.filter(c => c.actualVotes === maxVotes);
+                if (tiedLeaders.length < 2) {
+                    if (st) st.textContent = '';
+                    alert(`Сейчас ничьей нет! Лидирует ${tiedLeaders[0].name} (${maxVotes} гол.).`);
+                    return;
+                }
+
+                const namesStr = tiedLeaders.map(c => c.name).join(', ');
+                if (!confirm(`Обнаружена ничья (${maxVotes} гол.) между:\n${namesStr}\n\nСоздать и сразу запустить повторный раунд только для этих лидеров?`)) {
+                    if (st) st.textContent = '';
+                    return;
+                }
+
+                const baseTitle = (nom.title || 'ГОЛОСОВАНИЕ').replace(/\s*\(Раунд\s+(\d+)\)\s*$/i, '');
+                const roundMatch = (nom.title || '').match(/\(Раунд\s+(\d+)\)\s*$/i);
+                const nextRoundNum = roundMatch ? (Number(roundMatch[1]) + 1) : 2;
+                const newId = 'nom_' + Date.now();
+
+                const tieNom = {
+                    id: newId,
+                    roundId: 'tie_' + Date.now(),
+                    title: `${baseTitle} (Раунд ${nextRoundNum})`,
+                    subtitle: 'Переигровка при ничьей! Выберите одного из лидеров',
+                    winnerPhrase: nom.winnerPhrase || '',
+                    isOpen: true,
+                    candidates: tiedLeaders.map(c => ({
+                        id: c.id,
+                        name: c.name,
+                        role: c.role || '',
+                        color: c.color || '#f59e0b',
+                        photo: c.photo || '',
+                        votes: 0
+                    }))
+                };
+
+                cfg.nominations.splice(cfg.activeIndex + 1, 0, tieNom);
+                cfg.activeIndex = cfg.activeIndex + 1;
+                cfg.isWinnerScreen = false;
+                renderAdmin();
+                await saveAll(`⚔️ Запущен повторный раунд (${tiedLeaders.length} лидера)!`);
+            } catch (e) {
+                if (st) st.textContent = '';
+                alert('Не удалось проверить голоса: ' + e.message);
+            }
         }
 
         function openLedWindow() {

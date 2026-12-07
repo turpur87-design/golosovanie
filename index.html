@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,7 +18,11 @@
             --text-dim: rgba(255, 255, 255, 0.62);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         body {
             background: var(--bg-dark);
@@ -39,6 +44,7 @@
             display: none;
             pointer-events: none;
         }
+
         .custom-bg-layer::after {
             content: '';
             position: absolute;
@@ -53,6 +59,7 @@
             pointer-events: none;
             overflow: hidden;
         }
+
         .orb {
             position: absolute;
             border-radius: 50%;
@@ -60,13 +67,42 @@
             opacity: 0.35;
             animation: floatOrb 18s ease-in-out infinite alternate;
         }
-        .orb-1 { width: 520px; height: 520px; background: #f59e0b; top: -140px; left: -100px; }
-        .orb-2 { width: 600px; height: 600px; background: #7c3aed; bottom: -180px; right: -120px; animation-delay: -6s; }
-        .orb-3 { width: 420px; height: 420px; background: #ec4899; top: 35%; left: 45%; opacity: 0.2; animation-delay: -11s; }
+
+        .orb-1 {
+            width: 520px;
+            height: 520px;
+            background: #f59e0b;
+            top: -140px;
+            left: -100px;
+        }
+
+        .orb-2 {
+            width: 600px;
+            height: 600px;
+            background: #7c3aed;
+            bottom: -180px;
+            right: -120px;
+            animation-delay: -6s;
+        }
+
+        .orb-3 {
+            width: 420px;
+            height: 420px;
+            background: #ec4899;
+            top: 35%;
+            left: 45%;
+            opacity: 0.2;
+            animation-delay: -11s;
+        }
 
         @keyframes floatOrb {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(60px, 40px) scale(1.12); }
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            100% {
+                transform: translate(60px, 40px) scale(1.12);
+            }
         }
 
         .container {
@@ -89,7 +125,11 @@
             flex-wrap: wrap;
         }
 
-        .brand-block { display: flex; flex-direction: column; gap: 6px; }
+        .brand-block {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
 
         .live-pill {
             display: inline-flex;
@@ -106,6 +146,7 @@
             letter-spacing: 1.5px;
             text-transform: uppercase;
         }
+
         .live-dot {
             width: 9px;
             height: 9px;
@@ -114,16 +155,31 @@
             box-shadow: 0 0 12px #ef4444;
             animation: pulseDot 1.2s infinite;
         }
+
         .live-pill.paused {
             background: rgba(245, 158, 11, 0.16);
             border-color: rgba(245, 158, 11, 0.45);
             color: #fde68a;
         }
-        .live-pill.paused .live-dot { background: #f59e0b; box-shadow: none; animation: none; }
+
+        .live-pill.paused .live-dot {
+            background: #f59e0b;
+            box-shadow: none;
+            animation: none;
+        }
 
         @keyframes pulseDot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.45; transform: scale(0.8); }
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.45;
+                transform: scale(0.8);
+            }
         }
 
         .event-title {
@@ -135,9 +191,17 @@
             -webkit-text-fill-color: transparent;
             line-height: 1.15;
         }
-        .event-subtitle { font-size: 16px; color: var(--text-dim); }
 
-        .header-right { display: flex; align-items: center; gap: 14px; }
+        .event-subtitle {
+            font-size: 16px;
+            color: var(--text-dim);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
 
         .total-votes-card {
             background: var(--card-bg);
@@ -148,6 +212,7 @@
             text-align: center;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
         }
+
         .total-votes-label {
             font-size: 11px;
             text-transform: uppercase;
@@ -155,7 +220,13 @@
             color: var(--gold-light);
             font-weight: 700;
         }
-        .total-votes-num { font-size: 32px; font-weight: 900; color: #fff; line-height: 1.1; }
+
+        .total-votes-num {
+            font-size: 32px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1.1;
+        }
 
         .icon-btn {
             background: rgba(255, 255, 255, 0.08);
@@ -169,7 +240,11 @@
             text-decoration: none;
             transition: all 0.2s ease;
         }
-        .icon-btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-2px); }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.16);
+            transform: translateY(-2px);
+        }
 
         .main-grid {
             display: grid;
@@ -178,9 +253,18 @@
             flex: 1;
             align-items: start;
         }
-        @media (max-width: 1080px) { .main-grid { grid-template-columns: 1fr; } }
 
-        .leaderboard { display: flex; flex-direction: column; gap: 16px; }
+        @media (max-width: 1080px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .leaderboard {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
 
         .cand-card {
             position: relative;
@@ -196,16 +280,30 @@
             transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
             box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
         }
+
         .cand-card.is-leader {
             border-color: rgba(245, 158, 11, 0.65);
             box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), 0 0 35px rgba(245, 158, 11, 0.16);
         }
-        .cand-card.pulse-new { animation: cardVotePulse 0.9s ease; }
+
+        .cand-card.pulse-new {
+            animation: cardVotePulse 0.9s ease;
+        }
 
         @keyframes cardVotePulse {
-            0% { transform: scale(1); }
-            35% { transform: scale(1.022); box-shadow: 0 0 42px rgba(245, 158, 11, 0.55); border-color: #fde68a; }
-            100% { transform: scale(1); }
+            0% {
+                transform: scale(1);
+            }
+
+            35% {
+                transform: scale(1.022);
+                box-shadow: 0 0 42px rgba(245, 158, 11, 0.55);
+                border-color: #fde68a;
+            }
+
+            100% {
+                transform: scale(1);
+            }
         }
 
         .rank-badge {
@@ -221,9 +319,25 @@
             border: 1px solid rgba(255, 255, 255, 0.12);
             flex-shrink: 0;
         }
-        .rank-1 { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; border: none; box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4); }
-        .rank-2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #000; border: none; }
-        .rank-3 { background: linear-gradient(135deg, #d97706, #92400e); color: #fff; border: none; }
+
+        .rank-1 {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #000;
+            border: none;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .rank-2 {
+            background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+            color: #000;
+            border: none;
+        }
+
+        .rank-3 {
+            background: linear-gradient(135deg, #d97706, #92400e);
+            color: #fff;
+            border: none;
+        }
 
         .avatar-wrap {
             width: 78px;
@@ -240,18 +354,80 @@
             border: 2px solid rgba(255, 255, 255, 0.18);
             background: rgba(255, 255, 255, 0.07);
         }
-        .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
 
-        .cand-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-        .cand-top-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-        .cand-name { font-size: 23px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .cand-role { font-size: 13.5px; color: var(--text-dim); margin-top: 2px; }
-        .cand-stats { display: flex; align-items: baseline; gap: 10px; flex-shrink: 0; }
-        .cand-votes-num { font-size: 28px; font-weight: 900; color: #fff; }
-        .cand-pct { font-size: 15px; font-weight: 800; color: var(--gold-light); min-width: 48px; text-align: right; }
+        .avatar-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
 
-        .progress-track { width: 100%; height: 14px; background: rgba(255, 255, 255, 0.07); border-radius: 999px; overflow: hidden; }
-        .progress-fill { height: 100%; border-radius: 999px; transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1); position: relative; box-shadow: 0 0 18px currentColor; }
+        .cand-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .cand-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+        }
+
+        .cand-name {
+            font-size: 23px;
+            font-weight: 800;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .cand-role {
+            font-size: 13.5px;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+
+        .cand-stats {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .cand-votes-num {
+            font-size: 28px;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .cand-pct {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--gold-light);
+            min-width: 48px;
+            text-align: right;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 14px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            box-shadow: 0 0 18px currentColor;
+        }
+
         .progress-fill::after {
             content: '';
             position: absolute;
@@ -259,9 +435,25 @@
             background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
             animation: shimmer 2.2s infinite;
         }
-        @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
 
-        .side-panel { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 24px; }
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: sticky;
+            top: 24px;
+        }
+
         .qr-card {
             background: linear-gradient(155deg, rgba(28, 26, 40, 0.9) 0%, rgba(14, 14, 22, 0.95) 100%);
             backdrop-filter: blur(18px);
@@ -271,6 +463,7 @@
             text-align: center;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 35px rgba(245, 158, 11, 0.12);
         }
+
         .qr-badge {
             display: inline-block;
             padding: 5px 14px;
@@ -283,6 +476,7 @@
             letter-spacing: 0.8px;
             margin-bottom: 14px;
         }
+
         .qr-box {
             width: 240px;
             height: 240px;
@@ -295,9 +489,27 @@
             justify-content: center;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
         }
-        .qr-box img, .qr-box canvas { width: 100% !important; height: 100% !important; border-radius: 8px; }
-        .qr-title { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
-        .qr-desc { font-size: 13.5px; color: var(--text-dim); line-height: 1.45; margin-bottom: 0; }
+
+        .qr-box img,
+        .qr-box canvas {
+            width: 100% !important;
+            height: 100% !important;
+            border-radius: 8px;
+        }
+
+        .qr-title {
+            font-size: 19px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .qr-desc {
+            font-size: 13.5px;
+            color: var(--text-dim);
+            line-height: 1.45;
+            margin-bottom: 0;
+        }
+
         .qr-url {
             font-family: monospace;
             font-size: 11.5px;
@@ -327,7 +539,11 @@
             transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
             pointer-events: none;
         }
-        .vote-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        .vote-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
 
         /* ТОРЖЕСТВЕННЫЙ ЭКРАН ПОБЕДИТЕЛЯ */
         .winner-overlay {
@@ -343,13 +559,22 @@
             padding: 32px;
             overflow: hidden;
         }
+
         .winner-overlay.show {
             display: flex;
             animation: winnerFadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1);
         }
+
         @keyframes winnerFadeIn {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
         }
 
         .winner-crown {
@@ -358,7 +583,16 @@
             filter: drop-shadow(0 0 24px rgba(245, 158, 11, 0.8));
             animation: crownFloat 2.4s ease-in-out infinite alternate;
         }
-        @keyframes crownFloat { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+
+        @keyframes crownFloat {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(-10px);
+            }
+        }
 
         .winner-avatar {
             width: 240px;
@@ -375,7 +609,12 @@
             font-weight: 900;
             background: linear-gradient(135deg, #f59e0b, #7c3aed);
         }
-        .winner-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .winner-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
 
         .winner-congrats {
             font-size: clamp(24px, 3vw, 38px);
@@ -385,6 +624,7 @@
             text-transform: uppercase;
             margin-bottom: 8px;
         }
+
         .winner-name {
             font-size: clamp(36px, 5vw, 68px);
             font-weight: 900;
@@ -394,6 +634,7 @@
             line-height: 1.1;
             margin-bottom: 14px;
         }
+
         .winner-phrase {
             font-size: clamp(22px, 2.8vw, 36px);
             font-weight: 800;
@@ -404,6 +645,7 @@
             border-radius: 999px;
             margin-bottom: 16px;
         }
+
         .winner-votes {
             font-size: 18px;
             color: var(--text-dim);
@@ -419,12 +661,21 @@
             animation: confettiFall linear infinite;
             pointer-events: none;
         }
+
         @keyframes confettiFall {
-            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(110vh) rotate(720deg); opacity: 0.2; }
+            0% {
+                transform: translateY(-20px) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(720deg);
+                opacity: 0.2;
+            }
         }
     </style>
 </head>
+
 <body>
     <div id="custom-bg-layer" class="custom-bg-layer"></div>
     <div id="ambient-bg" class="ambient-bg">
@@ -441,7 +692,8 @@
                     <span id="live-status-text">LIVE • ГОЛОСОВАНИЕ В РЕАЛЬНОМ ВРЕМЕНИ</span>
                 </div>
                 <h1 id="event-title" class="event-title">САМЫЙ ЛУЧШИЙ ТАМАДА</h1>
-                <p id="event-subtitle" class="event-subtitle">Отсканируйте QR-код на экране и выберите своего фаворита!</p>
+                <p id="event-subtitle" class="event-subtitle">Отсканируйте QR-код на экране и выберите своего фаворита!
+                </p>
             </div>
 
             <div class="header-right">
@@ -449,7 +701,8 @@
                     <div class="total-votes-label">Всего голосов</div>
                     <div id="total-votes-num" class="total-votes-num">0</div>
                 </div>
-                <button type="button" id="btn-fullscreen" class="icon-btn" onclick="toggleFullscreen()" title="Полноэкранный режим">⛶ Экран</button>
+                <button type="button" id="btn-fullscreen" class="icon-btn" onclick="toggleFullscreen()"
+                    title="Полноэкранный режим">⛶ Экран</button>
                 <a href="./admin.html" id="btn-admin-link" class="icon-btn" title="Админ-панель">⚙️ Админка</a>
             </div>
         </header>
@@ -462,7 +715,8 @@
                     <div class="qr-badge">📱 СКАНИРУЙ И ГОЛОСУЙ</div>
                     <div id="qr-box" class="qr-box"></div>
                     <div class="qr-title">Ваш голос решает!</div>
-                    <div class="qr-desc">Наведите камеру телефона на QR-код, выберите участника и следите за рейтингом на экране</div>
+                    <div class="qr-desc">Наведите камеру телефона на QR-код, выберите участника и следите за рейтингом
+                        на экране</div>
                 </div>
             </aside>
         </div>
@@ -509,9 +763,9 @@
 
         function toggleFullscreen() {
             if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(() => {});
+                document.documentElement.requestFullscreen().catch(() => { });
             } else {
-                document.exitFullscreen().catch(() => {});
+                document.exitFullscreen().catch(() => { });
             }
         }
 
@@ -633,18 +887,35 @@
             // Экран поздравления победителя (когда админ нажал «КОНЕЦ»)
             const winOverlay = document.getElementById('winner-overlay');
             if (cfg.isWinnerScreen && candidates.length > 0) {
-                const winner = candidates[0];
+                const topVotes = Number(candidates[0].votes) || 0;
+                const tiedWinners = topVotes > 0 ? candidates.filter(c => (Number(c.votes) || 0) === topVotes) : [candidates[0]];
+                const winCrownEl = winOverlay.querySelector('.winner-crown');
+                const winCongratsEl = winOverlay.querySelector('.winner-congrats');
                 const winAvatarEl = document.getElementById('winner-avatar');
-                if (winner.photo) {
-                    winAvatarEl.innerHTML = `<img src="${escapeHtml(winner.photo)}" alt="${escapeHtml(winner.name)}">`;
+
+                if (tiedWinners.length > 1) {
+                    if (winCrownEl) winCrownEl.textContent = '⚔️';
+                    if (winCongratsEl) winCongratsEl.textContent = 'НИЧЬЯ!';
+                    winAvatarEl.innerHTML = '⚖️';
+                    document.getElementById('winner-name').textContent = tiedWinners.map(c => c.name).join(' и ');
+                    document.getElementById('winner-phrase').textContent = 'Равное количество голосов! Объявляем повторный раунд';
+                    const wPct = totalVotes > 0 ? Math.round((topVotes / totalVotes) * 100) : 0;
+                    document.getElementById('winner-votes').textContent = `У каждого по ${topVotes} гол. (${wPct}%)`;
                 } else {
-                    winAvatarEl.innerHTML = escapeHtml(getInitials(winner.name));
+                    const winner = tiedWinners[0];
+                    if (winCrownEl) winCrownEl.textContent = '👑';
+                    if (winCongratsEl) winCongratsEl.textContent = 'ПОЗДРАВЛЯЕМ!';
+                    if (winner.photo) {
+                        winAvatarEl.innerHTML = `<img src="${escapeHtml(winner.photo)}" alt="${escapeHtml(winner.name)}">`;
+                    } else {
+                        winAvatarEl.innerHTML = escapeHtml(getInitials(winner.name));
+                    }
+                    document.getElementById('winner-name').textContent = winner.name;
+                    document.getElementById('winner-phrase').textContent = nom.winnerPhrase || `Вы — ${nom.title}!`;
+                    const wPct = totalVotes > 0 ? Math.round(((winner.votes || 0) / totalVotes) * 100) : 0;
+                    document.getElementById('winner-votes').textContent = `Набрано голосов: ${winner.votes || 0} (${wPct}%)`;
+                    spawnConfetti();
                 }
-                document.getElementById('winner-name').textContent = winner.name;
-                document.getElementById('winner-phrase').textContent = nom.winnerPhrase || `Вы — ${nom.title}!`;
-                const wPct = totalVotes > 0 ? Math.round(((winner.votes || 0) / totalVotes) * 100) : 0;
-                document.getElementById('winner-votes').textContent = `Набрано голосов: ${winner.votes || 0} (${wPct}%)`;
-                spawnConfetti();
                 winOverlay.classList.add('show');
             } else {
                 winOverlay.classList.remove('show');
@@ -718,10 +989,11 @@
             bc.onmessage = (ev) => {
                 if (ev.data === 'refresh') syncFromCloud();
             };
-        } catch (_) {}
+        } catch (_) { }
 
         syncFromCloud();
         setInterval(syncFromCloud, 1800);
     </script>
 </body>
+
 </html>
