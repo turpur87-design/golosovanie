@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель — Голосование</title>
+    <script src="./cloud.js"></script>
+    <style>
+        :root {
+            --bg: #0b0b12;
+            --card: #141420;
+            --border: rgba(255, 255, 255, 0.1);
+            --gold: #f59e0b;
+            --text: #fff;
+            --dim: rgba(255, 255, 255, 0.6);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            padding: 24px 20px 60px;
+        }
+        .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        h1 { font-size: 24px; font-weight: 900; color: var(--gold); }
+        .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn {
+            border: none;
+            border-radius: 12px;
+            padding: 10px 16px;
+            font-weight: 700;
+            font-size: 13.5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; }
+        .btn-dark { background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid var(--border); }
+        .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+        }
+        .card h2 { font-size: 17px; margin-bottom: 14px; color: #fde68a; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+        .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+        .field label { font-size: 12px; color: var(--dim); font-weight: 600; }
+        .field input[type="text"], .field input[type="number"] {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            color: #fff;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 14px;
+            outline: none;
+        }
+        .field input:focus { border-color: var(--gold); }
+
+        .checks { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 16px; }
+        .check-row { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+        .check-row input { width: 18px; height: 18px; accent-color: var(--gold); }
+
+        .cand-row {
+            display: grid;
+            grid-template-columns: 58px 1.2fr 1.3fr 70px 90px auto;
+            gap: 10px;
+            align-items: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 10px;
+        }
+        @media (max-width: 780px) {
+            .cand-row { grid-template-columns: 1fr; }
+        }
+        .cand-row input[type="text"], .cand-row input[type="number"] {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            color: #fff;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 13.5px;
+        }
+        .photo-pick {
+            width: 54px;
+            height: 54px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px dashed rgba(245, 158, 11, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            overflow: hidden;
+            font-size: 20px;
+        }
+        .photo-pick img { width: 100%; height: 100%; object-fit: cover; }
+
+        .status-msg { font-size: 13.5px; font-weight: 700; color: #4ade80; margin-left: 10px; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="top-bar">
+            <h1>⚙️ Админ-панель голосования</h1>
+            <div class="nav-links">
+                <a href="./index.html" target="_blank" class="btn btn-gold">📺 Большой экран</a>
+                <a href="./vote.html" target="_blank" class="btn btn-dark">📱 Страница гостя</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>1. Настройки события и QR-ссылки</h2>
+            <div class="grid-2">
+                <div class="field">
+                    <label>Название события / номинации:</label>
+                    <input type="text" id="cfg-title">
+                </div>
+                <div class="field">
+                    <label>Подзаголовок:</label>
+                    <input type="text" id="cfg-subtitle">
+                </div>
+            </div>
+            <div class="field">
+                <label>Ссылка для QR-кода (оставьте пустым для авто-определения Wi-Fi IP):</label>
+                <input type="text" id="cfg-custom-url" placeholder="Например: https://ваш-туннель.trycloudflare.com/vote">
+                <span id="auto-url-hint" style="font-size: 12px; color: var(--dim);"></span>
+            </div>
+
+            <div class="checks">
+                <label class="check-row"><input type="checkbox" id="cfg-open"> Голосование открыто (если снять — на экранах будет пауза)</label>
+                <label class="check-row"><input type="checkbox" id="cfg-one-vote"> Ограничение: 1 голос с одного телефона</label>
+                <label class="check-row"><input type="checkbox" id="cfg-show-phone"> Показывать результаты на телефоне после голосования</label>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-gold" onclick="saveAll()">💾 Сохранить все настройки</button>
+                <button type="button" class="btn btn-danger" onclick="resetVotes()">🔄 Сбросить все голоса (в 0)</button>
+                <span id="save-status" class="status-msg"></span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                <h2 style="margin:0;">2. Участники / Номинанты</h2>
+                <button type="button" class="btn btn-gold" onclick="addCandidate()">+ Добавить участника</button>
+            </div>
+            <div id="cand-list"></div>
+            <div style="margin-top: 14px;">
+                <button type="button" class="btn btn-gold" onclick="saveAll()">💾 Сохранить список участников</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let state = { candidates: [] };
+
+        function escapeAttr(s) {
+            return String(s || '').replace(/"/g, '&quot;');
+        }
+
+        function renderAdmin() {
+            document.getElementById('cfg-title').value = state.title || '';
+            document.getElementById('cfg-subtitle').value = state.subtitle || '';
+            document.getElementById('cfg-custom-url').value = state.customVoteUrl || '';
+            document.getElementById('cfg-open').checked = state.isOpen !== false;
+            document.getElementById('cfg-one-vote').checked = state.oneVotePerDevice !== false;
+            document.getElementById('cfg-show-phone').checked = state.showResultsOnPhone !== false;
+
+            const list = document.getElementById('cand-list');
+            list.innerHTML = (state.candidates || []).map((c, i) => `
+                <div class="cand-row">
+                    <label class="photo-pick" title="Загрузить фото">
+                        ${c.photo ? `<img src="${escapeAttr(c.photo)}">` : '📷'}
+                        <input type="file" accept="image/*" style="display:none;" onchange="uploadCandPhoto(${i}, event)">
+                    </label>
+                    <input type="text" value="${escapeAttr(c.name)}" placeholder="Имя участника" oninput="state.candidates[${i}].name = this.value">
+                    <input type="text" value="${escapeAttr(c.role)}" placeholder="Описание / Номинация" oninput="state.candidates[${i}].role = this.value">
+                    <input type="color" value="${escapeAttr(c.color || '#f59e0b')}" title="Цвет полосы" style="height:36px; width:100%; background:none; border:none; cursor:pointer;" oninput="state.candidates[${i}].color = this.value">
+                    <input type="number" min="0" value="${Number(c.votes) || 0}" title="Голоса" oninput="state.candidates[${i}].votes = Number(this.value) || 0">
+                    <button type="button" class="btn btn-danger" onclick="removeCandidate(${i})">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        function addCandidate() {
+            const palette = ['#f59e0b', '#ec4899', '#38bdf8', '#a855f7', '#22c55e', '#f43f5e'];
+            const idx = state.candidates.length;
+            state.candidates.push({
+                id: 'cand_' + Date.now() + '_' + idx,
+                name: 'Новый участник ' + (idx + 1),
+                role: 'Номинация',
+                photo: '',
+                color: palette[idx % palette.length],
+                votes: 0
+            });
+            renderAdmin();
+        }
+
+        function removeCandidate(i) {
+            if (!confirm('Удалить этого участника?')) return;
+            state.candidates.splice(i, 1);
+            renderAdmin();
+        }
+
+        function uploadCandPhoto(idx, event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const st = document.getElementById('save-status');
+            if (st) st.textContent = '⏳ Загрузка фото в облако...';
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const max = 320;
+                    let w = img.width, h = img.height;
+                    if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+                    else if (h > max) { w = Math.round(w * max / h); h = max; }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    canvas.toBlob(async (blob) => {
+                        try {
+                            const url = await VotingCloud.uploadCandidatePhoto(blob);
+                            state.candidates[idx].photo = url;
+                            renderAdmin();
+                            if (st) st.textContent = '✅ Фото загружено! Нажмите «Сохранить».';
+                        } catch (err) {
+                            state.candidates[idx].photo = canvas.toDataURL('image/jpeg', 0.78);
+                            renderAdmin();
+                            if (st) st.textContent = '✅ Фото подготовлено!';
+                        }
+                    }, 'image/jpeg', 0.8);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function saveAll() {
+            const st = document.getElementById('save-status');
+            if (st) st.textContent = '⏳ Сохранение в облако...';
+            const payload = {
+                roundId: state.roundId || 'r1',
+                title: document.getElementById('cfg-title').value.trim(),
+                subtitle: document.getElementById('cfg-subtitle').value.trim(),
+                customVoteUrl: document.getElementById('cfg-custom-url').value.trim(),
+                isOpen: document.getElementById('cfg-open').checked,
+                oneVotePerDevice: document.getElementById('cfg-one-vote').checked,
+                showResultsOnPhone: document.getElementById('cfg-show-phone').checked,
+                candidates: (state.candidates || []).map(c => ({
+                    id: c.id,
+                    name: c.name,
+                    role: c.role,
+                    photo: c.photo,
+                    color: c.color,
+                    votes: Number(c.votes) || 0
+                }))
+            };
+            try {
+                state = await VotingCloud.saveVotingConfig(payload);
+                renderAdmin();
+                if (st) {
+                    st.textContent = '✅ Сохранено и обновлено на всех экранах!';
+                    setTimeout(() => st.textContent = '', 3000);
+                }
+            } catch (e) {
+                alert('Ошибка сохранения: ' + e.message);
+            }
+        }
+
+        async function resetVotes() {
+            if (!confirm('Сбросить все голоса в 0? Гости смогут проголосовать заново.')) return;
+            state.roundId = 'r_' + Date.now();
+            (state.candidates || []).forEach(c => { c.votes = 0; });
+            await saveAll();
+            const st = document.getElementById('save-status');
+            if (st) {
+                st.textContent = '✅ Все голоса сброшены (новый раунд)!';
+                setTimeout(() => st.textContent = '', 3000);
+            }
+        }
+
+        async function load() {
+            state = await VotingCloud.getVotingConfig();
+            renderAdmin();
+            const autoVoteUrl = new URL('./vote.html', window.location.href).href;
+            document.getElementById('auto-url-hint').textContent = `Авто-ссылка для QR-кода: ${autoVoteUrl}`;
+        }
+        load();
+    </script>
+</body>
+</html>

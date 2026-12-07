@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Голосование — Выберите участника</title>
+    <script src="./cloud.js"></script>
+    <style>
+        :root {
+            --bg: #08080e;
+            --card: rgba(24, 24, 36, 0.9);
+            --gold: #f59e0b;
+            --gold-light: #fde68a;
+            --text: #ffffff;
+            --dim: rgba(255, 255, 255, 0.65);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: radial-gradient(circle at 50% 0%, #1c1433 0%, #08080e 55%);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            padding: 20px 16px 40px;
+        }
+
+        .wrap {
+            max-width: 520px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 8px 4px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.16);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            color: var(--gold-light);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 900;
+            background: linear-gradient(90deg, #fff, #fde68a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--dim);
+            line-height: 1.4;
+        }
+
+        .voter-box {
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 12px 14px;
+        }
+        .voter-box label {
+            display: block;
+            font-size: 12px;
+            color: var(--dim);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .voter-box input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            border-radius: 12px;
+            padding: 11px 14px;
+            font-size: 15px;
+            outline: none;
+        }
+        .voter-box input:focus { border-color: var(--gold); }
+
+        .list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .cand-item {
+            background: var(--card);
+            border: 1.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: transform 0.18s ease, border-color 0.2s ease;
+        }
+        .cand-item.voted-mine {
+            border-color: var(--gold);
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.22);
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            overflow: hidden;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 20px;
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+        }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .info { flex: 1; min-width: 0; }
+        .name {
+            font-size: 17px;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.25;
+        }
+        .role {
+            font-size: 12.5px;
+            color: var(--dim);
+            margin-top: 3px;
+        }
+
+        .mini-bar-wrap {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .mini-bar {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .mini-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.5s ease;
+        }
+        .mini-pct {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--gold-light);
+        }
+
+        .vote-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #000;
+            border: none;
+            border-radius: 14px;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.15s ease, opacity 0.2s ease;
+        }
+        .vote-btn:active { transform: scale(0.95); }
+        .vote-btn:disabled {
+            opacity: 0.45;
+            cursor: default;
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+
+        .done-banner {
+            display: none;
+            background: rgba(34, 197, 94, 0.14);
+            border: 1.5px solid rgba(34, 197, 94, 0.5);
+            color: #bbf7d0;
+            border-radius: 18px;
+            padding: 16px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 15px;
+            line-height: 1.45;
+        }
+        .paused-banner {
+            display: none;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1.5px solid rgba(245, 158, 11, 0.5);
+            color: #fde68a;
+            border-radius: 18px;
+            padding: 16px;
+            text-align: center;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="header">
+            <div class="badge">✨ ГОЛОСОВАНИЕ ОНЛАЙН</div>
+            <h1 id="title">ГОЛОСОВАНИЕ ВЕЧЕРА</h1>
+            <p id="subtitle" class="subtitle">Выберите своего фаворита и нажмите «Голос»</p>
+        </div>
+
+        <div id="paused-banner" class="paused-banner">⏸️ Голосование сейчас на паузе. Подождите запуска ведущего.</div>
+        <div id="done-banner" class="done-banner"></div>
+
+        <div id="voter-box" class="voter-box">
+            <label for="voter-name">Ваше имя (по желанию — появится на большом экране):</label>
+            <input type="text" id="voter-name" maxlength="28" placeholder="Например: Алина">
+        </div>
+
+        <div id="cand-list" class="list"></div>
+    </div>
+
+    <script>
+        function getDeviceId() {
+            let id = localStorage.getItem('vote_device_id');
+            if (!id) {
+                id = 'dev_' + Math.random().toString(36).slice(2) + '_' + Date.now();
+                localStorage.setItem('vote_device_id', id);
+            }
+            return id;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function getInitials(name) {
+            const parts = String(name || '?').trim().split(/\s+/);
+            return parts.slice(0, 2).map(p => p[0] ? p[0].toUpperCase() : '').join('') || '?';
+        }
+
+        let currentState = null;
+        let isSubmitting = false;
+
+        function getVotedKey(roundId) {
+            return `vote_chosen_${roundId || 'r1'}`;
+        }
+
+        function render(state) {
+            currentState = state;
+            document.getElementById('title').textContent = state.title || 'ГОЛОСОВАНИЕ';
+            document.getElementById('subtitle').textContent = state.subtitle || '';
+
+            const pausedBanner = document.getElementById('paused-banner');
+            pausedBanner.style.display = state.isOpen === false ? 'block' : 'none';
+
+            const roundKey = getVotedKey(state.roundId);
+            const myVotedId = localStorage.getItem(roundKey);
+            const locked = Boolean(state.oneVotePerDevice && myVotedId);
+
+            const doneBanner = document.getElementById('done-banner');
+            const voterBox = document.getElementById('voter-box');
+
+            if (locked) {
+                const chosen = (state.candidates || []).find(c => c.id === myVotedId);
+                doneBanner.style.display = 'block';
+                doneBanner.innerHTML = `🎉 Спасибо! Ваш голос учтён${chosen ? ` за <strong>${escapeHtml(chosen.name)}</strong>` : ''}.<br><span style="font-size:13px;opacity:0.85;">Результаты обновляются в реальном времени!</span>`;
+                voterBox.style.display = 'none';
+            } else {
+                doneBanner.style.display = 'none';
+                voterBox.style.display = 'block';
+            }
+
+            const candidates = state.candidates || [];
+            const totalVotes = candidates.reduce((s, c) => s + (Number(c.votes) || 0), 0);
+            const showResults = state.showResultsOnPhone !== false && (locked || !state.oneVotePerDevice);
+
+            const listEl = document.getElementById('cand-list');
+            listEl.innerHTML = candidates.map(c => {
+                const votes = Number(c.votes) || 0;
+                const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
+                const color = c.color || '#f59e0b';
+                const isMine = myVotedId === c.id;
+                const disabled = isSubmitting || state.isOpen === false || locked;
+
+                const avatarHtml = c.photo
+                    ? `<img src="${escapeHtml(c.photo)}" alt="${escapeHtml(c.name)}">`
+                    : `<span style="background: linear-gradient(135deg, ${escapeHtml(color)}, #1e1b4b); width:100%; height:100%; display:flex; align-items:center; justify-content:center;">${escapeHtml(getInitials(c.name))}</span>`;
+
+                return `
+                    <div class="cand-item ${isMine ? 'voted-mine' : ''}">
+                        <div class="avatar" style="border-color: ${escapeHtml(color)}88;">${avatarHtml}</div>
+                        <div class="info">
+                            <div class="name">${escapeHtml(c.name)}</div>
+                            ${c.role ? `<div class="role">${escapeHtml(c.role)}</div>` : ''}
+                            ${showResults ? `
+                                <div class="mini-bar-wrap">
+                                    <div class="mini-bar"><div class="mini-fill" style="width:${pct}%; background:${escapeHtml(color)};"></div></div>
+                                    <span class="mini-pct">${votes} (${pct}%)</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <button type="button" class="vote-btn" ${disabled ? 'disabled' : ''} onclick="castVote('${escapeHtml(c.id)}')">
+                            ${isMine && locked ? '✓ Выбрано' : 'Голос'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function refreshCloudState() {
+            try {
+                const cfg = await VotingCloud.getVotingConfig();
+                const votesList = await VotingCloud.getVotesList(cfg.roundId || 'r1');
+                const counts = {};
+                const devId = getDeviceId();
+                let serverVotedCand = null;
+                votesList.forEach(v => {
+                    counts[v.candidateId] = (counts[v.candidateId] || 0) + 1;
+                    if (v.deviceId === devId) serverVotedCand = v.candidateId;
+                });
+
+                if (cfg.oneVotePerDevice && serverVotedCand) {
+                    localStorage.setItem(getVotedKey(cfg.roundId), serverVotedCand);
+                }
+
+                const merged = {
+                    ...cfg,
+                    candidates: (cfg.candidates || []).map(c => ({
+                        ...c,
+                        votes: (Number(c.votes) || 0) + (counts[c.id] || 0)
+                    }))
+                };
+                render(merged);
+            } catch (e) {
+                console.warn('Ошибка обновления:', e);
+            }
+        }
+
+        async function castVote(candidateId) {
+            if (isSubmitting || !currentState) return;
+            isSubmitting = true;
+            render(currentState);
+
+            const voterName = (document.getElementById('voter-name')?.value || '').trim();
+            const devId = getDeviceId();
+            const roundId = currentState.roundId || 'r1';
+            try {
+                if (currentState.oneVotePerDevice) {
+                    const existing = await VotingCloud.getVotesList(roundId);
+                    const found = existing.find(v => v.deviceId === devId);
+                    if (found) {
+                        localStorage.setItem(getVotedKey(roundId), found.candidateId);
+                        await refreshCloudState();
+                        return;
+                    }
+                }
+                await VotingCloud.castCloudVote(roundId, candidateId, devId, voterName);
+                localStorage.setItem(getVotedKey(roundId), candidateId);
+                await refreshCloudState();
+            } catch (e) {
+                alert('Ошибка отправки голоса: ' + e.message);
+            } finally {
+                isSubmitting = false;
+                if (currentState) render(currentState);
+            }
+        }
+
+        refreshCloudState();
+        setInterval(refreshCloudState, 2500);
+    </script>
+</body>
+</html>
