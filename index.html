@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="ru">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,11 +17,7 @@
             --text-dim: rgba(255, 255, 255, 0.62);
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             background: var(--bg-dark);
@@ -33,7 +28,6 @@
             position: relative;
         }
 
-        /* Живой фоновый свет */
         .ambient-bg {
             position: fixed;
             inset: 0;
@@ -41,7 +35,6 @@
             pointer-events: none;
             overflow: hidden;
         }
-
         .orb {
             position: absolute;
             border-radius: 50%;
@@ -49,42 +42,13 @@
             opacity: 0.35;
             animation: floatOrb 18s ease-in-out infinite alternate;
         }
-
-        .orb-1 {
-            width: 520px;
-            height: 520px;
-            background: #f59e0b;
-            top: -140px;
-            left: -100px;
-        }
-
-        .orb-2 {
-            width: 600px;
-            height: 600px;
-            background: #7c3aed;
-            bottom: -180px;
-            right: -120px;
-            animation-delay: -6s;
-        }
-
-        .orb-3 {
-            width: 420px;
-            height: 420px;
-            background: #ec4899;
-            top: 35%;
-            left: 45%;
-            opacity: 0.2;
-            animation-delay: -11s;
-        }
+        .orb-1 { width: 520px; height: 520px; background: #f59e0b; top: -140px; left: -100px; }
+        .orb-2 { width: 600px; height: 600px; background: #7c3aed; bottom: -180px; right: -120px; animation-delay: -6s; }
+        .orb-3 { width: 420px; height: 420px; background: #ec4899; top: 35%; left: 45%; opacity: 0.2; animation-delay: -11s; }
 
         @keyframes floatOrb {
-            0% {
-                transform: translate(0, 0) scale(1);
-            }
-
-            100% {
-                transform: translate(60px, 40px) scale(1.12);
-            }
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(60px, 40px) scale(1.12); }
         }
 
         .container {
@@ -99,7 +63,6 @@
             gap: 24px;
         }
 
-        /* Шапка */
         .header {
             display: flex;
             justify-content: space-between;
@@ -108,11 +71,7 @@
             flex-wrap: wrap;
         }
 
-        .brand-block {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
+        .brand-block { display: flex; flex-direction: column; gap: 6px; }
 
         .live-pill {
             display: inline-flex;
@@ -129,7 +88,6 @@
             letter-spacing: 1.5px;
             text-transform: uppercase;
         }
-
         .live-dot {
             width: 9px;
             height: 9px;
@@ -138,31 +96,16 @@
             box-shadow: 0 0 12px #ef4444;
             animation: pulseDot 1.2s infinite;
         }
-
         .live-pill.paused {
             background: rgba(245, 158, 11, 0.16);
             border-color: rgba(245, 158, 11, 0.45);
             color: #fde68a;
         }
-
-        .live-pill.paused .live-dot {
-            background: #f59e0b;
-            box-shadow: none;
-            animation: none;
-        }
+        .live-pill.paused .live-dot { background: #f59e0b; box-shadow: none; animation: none; }
 
         @keyframes pulseDot {
-
-            0%,
-            100% {
-                opacity: 1;
-                transform: scale(1);
-            }
-
-            50% {
-                opacity: 0.45;
-                transform: scale(0.8);
-            }
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.8); }
         }
 
         .event-title {
@@ -174,17 +117,9 @@
             -webkit-text-fill-color: transparent;
             line-height: 1.15;
         }
+        .event-subtitle { font-size: 16px; color: var(--text-dim); }
 
-        .event-subtitle {
-            font-size: 16px;
-            color: var(--text-dim);
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
+        .header-right { display: flex; align-items: center; gap: 14px; }
 
         .total-votes-card {
             background: var(--card-bg);
@@ -195,7 +130,6 @@
             text-align: center;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
         }
-
         .total-votes-label {
             font-size: 11px;
             text-transform: uppercase;
@@ -203,13 +137,7 @@
             color: var(--gold-light);
             font-weight: 700;
         }
-
-        .total-votes-num {
-            font-size: 32px;
-            font-weight: 900;
-            color: #fff;
-            line-height: 1.1;
-        }
+        .total-votes-num { font-size: 32px; font-weight: 900; color: #fff; line-height: 1.1; }
 
         .icon-btn {
             background: rgba(255, 255, 255, 0.08);
@@ -223,13 +151,8 @@
             text-decoration: none;
             transition: all 0.2s ease;
         }
+        .icon-btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-2px); }
 
-        .icon-btn:hover {
-            background: rgba(255, 255, 255, 0.16);
-            transform: translateY(-2px);
-        }
-
-        /* Основная сетка */
         .main-grid {
             display: grid;
             grid-template-columns: 1fr 370px;
@@ -237,19 +160,9 @@
             flex: 1;
             align-items: start;
         }
+        @media (max-width: 1080px) { .main-grid { grid-template-columns: 1fr; } }
 
-        @media (max-width: 1080px) {
-            .main-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* Список участников */
-        .leaderboard {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
+        .leaderboard { display: flex; flex-direction: column; gap: 16px; }
 
         .cand-card {
             position: relative;
@@ -265,31 +178,16 @@
             transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
             box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
         }
-
         .cand-card.is-leader {
             border-color: rgba(245, 158, 11, 0.65);
             box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), 0 0 35px rgba(245, 158, 11, 0.16);
         }
-
-        .cand-card.pulse-new {
-            animation: cardVotePulse 0.9s ease;
-        }
+        .cand-card.pulse-new { animation: cardVotePulse 0.9s ease; }
 
         @keyframes cardVotePulse {
-            0% {
-                transform: scale(1);
-                box-shadow: 0 0 0 rgba(245, 158, 11, 0);
-            }
-
-            35% {
-                transform: scale(1.022);
-                box-shadow: 0 0 42px rgba(245, 158, 11, 0.55);
-                border-color: #fde68a;
-            }
-
-            100% {
-                transform: scale(1);
-            }
+            0% { transform: scale(1); }
+            35% { transform: scale(1.022); box-shadow: 0 0 42px rgba(245, 158, 11, 0.55); border-color: #fde68a; }
+            100% { transform: scale(1); }
         }
 
         .rank-badge {
@@ -305,116 +203,37 @@
             border: 1px solid rgba(255, 255, 255, 0.12);
             flex-shrink: 0;
         }
-
-        .rank-1 {
-            background: linear-gradient(135deg, #f59e0b, #d97706);
-            color: #000;
-            border: none;
-            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
-        }
-
-        .rank-2 {
-            background: linear-gradient(135deg, #e2e8f0, #94a3b8);
-            color: #000;
-            border: none;
-        }
-
-        .rank-3 {
-            background: linear-gradient(135deg, #d97706, #92400e);
-            color: #fff;
-            border: none;
-        }
+        .rank-1 { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; border: none; box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4); }
+        .rank-2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #000; border: none; }
+        .rank-3 { background: linear-gradient(135deg, #d97706, #92400e); color: #fff; border: none; }
 
         .avatar-wrap {
-            width: 72px;
-            height: 72px;
-            border-radius: 18px;
+            width: 78px;
+            height: 78px;
+            border-radius: 20px;
             overflow: hidden;
             flex-shrink: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 26px;
+            font-size: 28px;
             font-weight: 900;
             color: #fff;
             border: 2px solid rgba(255, 255, 255, 0.18);
             background: rgba(255, 255, 255, 0.07);
         }
+        .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
 
-        .avatar-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+        .cand-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+        .cand-top-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+        .cand-name { font-size: 23px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cand-role { font-size: 13.5px; color: var(--text-dim); margin-top: 2px; }
+        .cand-stats { display: flex; align-items: baseline; gap: 10px; flex-shrink: 0; }
+        .cand-votes-num { font-size: 28px; font-weight: 900; color: #fff; }
+        .cand-pct { font-size: 15px; font-weight: 800; color: var(--gold-light); min-width: 48px; text-align: right; }
 
-        .cand-info {
-            flex: 1;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .cand-top-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            gap: 12px;
-        }
-
-        .cand-name {
-            font-size: 22px;
-            font-weight: 800;
-            color: #fff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .cand-role {
-            font-size: 13.5px;
-            color: var(--text-dim);
-            margin-top: 2px;
-        }
-
-        .cand-stats {
-            display: flex;
-            align-items: baseline;
-            gap: 10px;
-            flex-shrink: 0;
-        }
-
-        .cand-votes-num {
-            font-size: 28px;
-            font-weight: 900;
-            color: #fff;
-        }
-
-        .cand-pct {
-            font-size: 15px;
-            font-weight: 800;
-            color: var(--gold-light);
-            min-width: 48px;
-            text-align: right;
-        }
-
-        .progress-track {
-            width: 100%;
-            height: 14px;
-            background: rgba(255, 255, 255, 0.07);
-            border-radius: 999px;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .progress-fill {
-            height: 100%;
-            border-radius: 999px;
-            transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-            position: relative;
-            box-shadow: 0 0 18px currentColor;
-        }
-
+        .progress-track { width: 100%; height: 14px; background: rgba(255, 255, 255, 0.07); border-radius: 999px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 999px; transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1); position: relative; box-shadow: 0 0 18px currentColor; }
         .progress-fill::after {
             content: '';
             position: absolute;
@@ -422,26 +241,9 @@
             background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
             animation: shimmer 2.2s infinite;
         }
+        @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
 
-        @keyframes shimmer {
-            0% {
-                transform: translateX(-100%);
-            }
-
-            100% {
-                transform: translateX(100%);
-            }
-        }
-
-        /* Правая панель QR + Живая лента */
-        .side-panel {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            position: sticky;
-            top: 24px;
-        }
-
+        .side-panel { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 24px; }
         .qr-card {
             background: linear-gradient(155deg, rgba(28, 26, 40, 0.9) 0%, rgba(14, 14, 22, 0.95) 100%);
             backdrop-filter: blur(18px);
@@ -451,7 +253,6 @@
             text-align: center;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 35px rgba(245, 158, 11, 0.12);
         }
-
         .qr-badge {
             display: inline-block;
             padding: 5px 14px;
@@ -464,7 +265,6 @@
             letter-spacing: 0.8px;
             margin-bottom: 14px;
         }
-
         .qr-box {
             width: 240px;
             height: 240px;
@@ -477,30 +277,12 @@
             justify-content: center;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
         }
-
-        .qr-box img,
-        .qr-box canvas {
-            width: 100% !important;
-            height: 100% !important;
-            border-radius: 8px;
-        }
-
-        .qr-title {
-            font-size: 19px;
-            font-weight: 800;
-            margin-bottom: 6px;
-        }
-
-        .qr-desc {
-            font-size: 13.5px;
-            color: var(--text-dim);
-            line-height: 1.45;
-            margin-bottom: 12px;
-        }
-
+        .qr-box img, .qr-box canvas { width: 100% !important; height: 100% !important; border-radius: 8px; }
+        .qr-title { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+        .qr-desc { font-size: 13.5px; color: var(--text-dim); line-height: 1.45; margin-bottom: 12px; }
         .qr-url {
             font-family: monospace;
-            font-size: 12px;
+            font-size: 11.5px;
             color: var(--gold-light);
             background: rgba(0, 0, 0, 0.4);
             padding: 7px 10px;
@@ -509,53 +291,6 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
-        .feed-card {
-            background: var(--card-bg);
-            backdrop-filter: blur(16px);
-            border: 1px solid var(--border-glass);
-            border-radius: 22px;
-            padding: 18px;
-        }
-
-        .feed-title {
-            font-size: 13px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--text-dim);
-            margin-bottom: 12px;
-        }
-
-        .feed-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            max-height: 210px;
-            overflow: hidden;
-        }
-
-        .feed-item {
-            font-size: 13.5px;
-            padding: 8px 12px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.05);
-            border-left: 3px solid var(--gold);
-            animation: slideInFeed 0.35s ease;
-        }
-
-        @keyframes slideInFeed {
-            from {
-                opacity: 0;
-                transform: translateY(-8px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Всплывающий тост при новом голосе */
         .vote-toast {
             position: fixed;
             bottom: 32px;
@@ -574,14 +309,104 @@
             transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
             pointer-events: none;
         }
+        .vote-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-        .vote-toast.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
+        /* ТОРЖЕСТВЕННЫЙ ЭКРАН ПОБЕДИТЕЛЯ */
+        .winner-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: radial-gradient(circle at 50% 35%, rgba(65, 42, 12, 0.96) 0%, rgba(8, 8, 14, 0.98) 70%);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 32px;
+            overflow: hidden;
+        }
+        .winner-overlay.show {
+            display: flex;
+            animation: winnerFadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes winnerFadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .winner-crown {
+            font-size: 64px;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 24px rgba(245, 158, 11, 0.8));
+            animation: crownFloat 2.4s ease-in-out infinite alternate;
+        }
+        @keyframes crownFloat { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+
+        .winner-avatar {
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            border: 6px solid #f59e0b;
+            box-shadow: 0 0 60px rgba(245, 158, 11, 0.55), 0 20px 50px rgba(0, 0, 0, 0.7);
+            overflow: hidden;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 76px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f59e0b, #7c3aed);
+        }
+        .winner-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .winner-congrats {
+            font-size: clamp(24px, 3vw, 38px);
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: #fde68a;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .winner-name {
+            font-size: clamp(36px, 5vw, 68px);
+            font-weight: 900;
+            background: linear-gradient(90deg, #ffffff 0%, #fde68a 50%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+            margin-bottom: 14px;
+        }
+        .winner-phrase {
+            font-size: clamp(22px, 2.8vw, 36px);
+            font-weight: 800;
+            color: #fff;
+            background: rgba(245, 158, 11, 0.16);
+            border: 1.5px solid rgba(245, 158, 11, 0.5);
+            padding: 12px 32px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+        }
+        .winner-votes {
+            font-size: 18px;
+            color: var(--text-dim);
+            font-weight: 700;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 12px;
+            height: 18px;
+            top: -30px;
+            opacity: 0.9;
+            animation: confettiFall linear infinite;
+            pointer-events: none;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0.2; }
         }
     </style>
 </head>
-
 <body>
     <div class="ambient-bg">
         <div class="orb orb-1"></div>
@@ -596,9 +421,8 @@
                     <span class="live-dot"></span>
                     <span id="live-status-text">LIVE • ГОЛОСОВАНИЕ В РЕАЛЬНОМ ВРЕМЕНИ</span>
                 </div>
-                <h1 id="event-title" class="event-title">ГОЛОСОВАНИЕ ВЕЧЕРА</h1>
-                <p id="event-subtitle" class="event-subtitle">Отсканируйте QR-код на экране и выберите своего фаворита!
-                </p>
+                <h1 id="event-title" class="event-title">САМЫЙ ЛУЧШИЙ ТАМАДА</h1>
+                <p id="event-subtitle" class="event-subtitle">Отсканируйте QR-код на экране и выберите своего фаворита!</p>
             </div>
 
             <div class="header-right">
@@ -606,8 +430,7 @@
                     <div class="total-votes-label">Всего голосов</div>
                     <div id="total-votes-num" class="total-votes-num">0</div>
                 </div>
-                <button type="button" class="icon-btn" onclick="toggleFullscreen()" title="Полноэкранный режим">⛶
-                    Экран</button>
+                <button type="button" class="icon-btn" onclick="toggleFullscreen()" title="Полноэкранный режим">⛶ Экран</button>
                 <a href="./admin.html" class="icon-btn" title="Админ-панель">⚙️ Админка</a>
             </div>
         </header>
@@ -620,28 +443,33 @@
                     <div class="qr-badge">📱 СКАНИРУЙ И ГОЛОСУЙ</div>
                     <div id="qr-box" class="qr-box"></div>
                     <div class="qr-title">Ваш голос решает!</div>
-                    <div class="qr-desc">Наведите камеру телефона на QR-код, выберите участника и следите за рейтингом
-                        на экране</div>
+                    <div class="qr-desc">Наведите камеру телефона на QR-код, выберите участника и следите за рейтингом на экране</div>
                     <div id="qr-url-text" class="qr-url">Загрузка ссылки...</div>
-                </div>
-
-                <div class="feed-card">
-                    <div class="feed-title">⚡ Последние голоса</div>
-                    <div id="feed-list" class="feed-list">
-                        <div style="font-size: 13px; color: var(--text-dim);">Ожидаем новые голоса гостей...</div>
-                    </div>
                 </div>
             </aside>
         </div>
     </div>
 
+    <!-- Торжественный экран победителя -->
+    <div id="winner-overlay" class="winner-overlay">
+        <div id="confetti-layer" style="position:absolute; inset:0; pointer-events:none;"></div>
+        <div class="winner-crown">👑</div>
+        <div id="winner-avatar" class="winner-avatar"></div>
+        <div class="winner-congrats">ПОЗДРАВЛЯЕМ!</div>
+        <div id="winner-name" class="winner-name">Бектемир Ильдарович</div>
+        <div id="winner-phrase" class="winner-phrase">Вы — самый лучший тамада!</div>
+        <div id="winner-votes" class="winner-votes"></div>
+    </div>
+
     <div id="vote-toast" class="vote-toast"></div>
 
     <script>
-        let currentState = null;
         let lastQrUrl = '';
         let toastTimer = null;
-        const feedEntries = [];
+        let lastRoundId = null;
+        let prevVoteCount = null;
+        let lastSeenVoteKeys = new Set();
+        let confettiSpawned = false;
 
         function getInitials(name) {
             const parts = String(name || '?').trim().split(/\s+/);
@@ -654,9 +482,9 @@
 
         function toggleFullscreen() {
             if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(() => { });
+                document.documentElement.requestFullscreen().catch(() => {});
             } else {
-                document.exitFullscreen().catch(() => { });
+                document.exitFullscreen().catch(() => {});
             }
         }
 
@@ -666,20 +494,24 @@
             el.textContent = text;
             el.classList.add('show');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
         }
 
-        function addFeedItem(ev) {
-            if (!ev || !ev.candidateName) return;
-            const list = document.getElementById('feed-list');
-            const who = ev.voterName ? `<strong>${escapeHtml(ev.voterName)}</strong> → ` : 'Гость → ';
-            const html = `${who}<strong style="color: ${escapeHtml(ev.color || '#f59e0b')}">${escapeHtml(ev.candidateName)}</strong>`;
-            feedEntries.unshift({ html, color: ev.color || '#f59e0b' });
-            if (feedEntries.length > 6) feedEntries.pop();
-
-            list.innerHTML = feedEntries.map(item =>
-                `<div class="feed-item" style="border-left-color: ${escapeHtml(item.color)}">${item.html}</div>`
-            ).join('');
+        function spawnConfetti() {
+            if (confettiSpawned) return;
+            confettiSpawned = true;
+            const layer = document.getElementById('confetti-layer');
+            if (!layer) return;
+            const colors = ['#f59e0b', '#fde68a', '#ec4899', '#38bdf8', '#a855f7', '#22c55e'];
+            let html = '';
+            for (let i = 0; i < 65; i++) {
+                const left = Math.random() * 100;
+                const dur = 3.2 + Math.random() * 3.5;
+                const delay = Math.random() * 4;
+                const bg = colors[i % colors.length];
+                html += `<div class="confetti-piece" style="left:${left}%; background:${bg}; animation-duration:${dur}s; animation-delay:-${delay}s;"></div>`;
+            }
+            layer.innerHTML = html;
         }
 
         function renderQR(url) {
@@ -700,99 +532,119 @@
             });
         }
 
-        function renderState(state, lastEvent) {
-            currentState = state;
-            document.getElementById('event-title').textContent = state.title || 'ГОЛОСОВАНИЕ ВЕЧЕРА';
-            document.getElementById('event-subtitle').textContent = state.subtitle || '';
+        function renderState(nom, cfg, lastEvent) {
+            document.getElementById('event-title').textContent = nom.title || 'ГОЛОСОВАНИЕ';
+            document.getElementById('event-subtitle').textContent = nom.subtitle || '';
 
             const pill = document.getElementById('live-pill');
             const statusText = document.getElementById('live-status-text');
-            if (state.isOpen === false) {
+            if (nom.isOpen === false) {
                 pill.classList.add('paused');
                 statusText.textContent = 'ПАУЗА • ГОЛОСОВАНИЕ ВРЕМЕННО ОСТАНОВЛЕНО';
             } else {
                 pill.classList.remove('paused');
-                statusText.textContent = 'LIVE • ГОЛОСОВАНИЕ В РЕАЛЬНОМ ВРЕМЕНИ';
+                statusText.textContent = `НОМИНАЦИЯ ${(cfg.activeIndex || 0) + 1} ИЗ ${(cfg.nominations || []).length} • LIVE`;
             }
 
-            const candidates = [...(state.candidates || [])].sort((a, b) => (b.votes || 0) - (a.votes || 0));
+            const candidates = [...(nom.candidates || [])].sort((a, b) => (b.votes || 0) - (a.votes || 0));
             const totalVotes = candidates.reduce((acc, c) => acc + (Number(c.votes) || 0), 0);
             document.getElementById('total-votes-num').textContent = totalVotes;
 
             const board = document.getElementById('leaderboard');
             if (candidates.length === 0) {
                 board.innerHTML = '<div class="cand-card"><div class="cand-info"><div class="cand-name">Участники ещё не добавлены</div><div class="cand-role">Откройте Админку в правом верхнем углу и добавьте список имён</div></div></div>';
-                return;
-            }
+            } else {
+                const maxVotes = Math.max(1, ...candidates.map(c => Number(c.votes) || 0));
+                board.innerHTML = candidates.map((c, idx) => {
+                    const votes = Number(c.votes) || 0;
+                    const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
+                    const barWidth = totalVotes > 0 ? Math.max(4, Math.round((votes / maxVotes) * 100)) : 0;
+                    const rankLabel = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : (idx + 1)));
+                    const rankClass = idx < 3 ? `rank-${idx + 1}` : '';
+                    const isNew = lastEvent && lastEvent.candidateId === c.id;
+                    const color = c.color || '#f59e0b';
 
-            const maxVotes = Math.max(1, ...candidates.map(c => Number(c.votes) || 0));
+                    const avatarHtml = c.photo
+                        ? `<img src="${escapeHtml(c.photo)}" alt="${escapeHtml(c.name)}">`
+                        : `<span style="background: linear-gradient(135deg, ${escapeHtml(color)}, #1e1b4b); width:100%; height:100%; display:flex; align-items:center; justify-content:center;">${escapeHtml(getInitials(c.name))}</span>`;
 
-            board.innerHTML = candidates.map((c, idx) => {
-                const votes = Number(c.votes) || 0;
-                const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
-                const barWidth = totalVotes > 0 ? Math.max(4, Math.round((votes / maxVotes) * 100)) : 0;
-                const rankLabel = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : (idx + 1)));
-                const rankClass = idx < 3 ? `rank-${idx + 1}` : '';
-                const isNew = lastEvent && lastEvent.candidateId === c.id;
-                const color = c.color || '#f59e0b';
-
-                const avatarHtml = c.photo
-                    ? `<img src="${escapeHtml(c.photo)}" alt="${escapeHtml(c.name)}">`
-                    : `<span style="background: linear-gradient(135deg, ${escapeHtml(color)}, #1e1b4b); width:100%; height:100%; display:flex; align-items:center; justify-content:center;">${escapeHtml(getInitials(c.name))}</span>`;
-
-                return `
-                    <div class="cand-card ${idx === 0 && votes > 0 ? 'is-leader' : ''} ${isNew ? 'pulse-new' : ''}">
-                        <div class="rank-badge ${rankClass}">${rankLabel}</div>
-                        <div class="avatar-wrap" style="border-color: ${escapeHtml(color)}88;">${avatarHtml}</div>
-                        <div class="cand-info">
-                            <div class="cand-top-row">
-                                <div style="min-width:0;">
-                                    <div class="cand-name">${escapeHtml(c.name)}</div>
-                                    ${c.role ? `<div class="cand-role">${escapeHtml(c.role)}</div>` : ''}
+                    return `
+                        <div class="cand-card ${idx === 0 && votes > 0 ? 'is-leader' : ''} ${isNew ? 'pulse-new' : ''}">
+                            <div class="rank-badge ${rankClass}">${rankLabel}</div>
+                            <div class="avatar-wrap" style="border-color: ${escapeHtml(color)}88;">${avatarHtml}</div>
+                            <div class="cand-info">
+                                <div class="cand-top-row">
+                                    <div style="min-width:0;">
+                                        <div class="cand-name">${escapeHtml(c.name)}</div>
+                                        ${c.role ? `<div class="cand-role">${escapeHtml(c.role)}</div>` : ''}
+                                    </div>
+                                    <div class="cand-stats">
+                                        <span class="cand-votes-num">${votes}</span>
+                                        <span class="cand-pct">${pct}%</span>
+                                    </div>
                                 </div>
-                                <div class="cand-stats">
-                                    <span class="cand-votes-num">${votes}</span>
-                                    <span class="cand-pct">${pct}%</span>
+                                <div class="progress-track">
+                                    <div class="progress-fill" style="width: ${barWidth}%; background: linear-gradient(90deg, ${escapeHtml(color)}, #fde68a); color: ${escapeHtml(color)};"></div>
                                 </div>
-                            </div>
-                            <div class="progress-track">
-                                <div class="progress-fill" style="width: ${barWidth}%; background: linear-gradient(90deg, ${escapeHtml(color)}, #fde68a); color: ${escapeHtml(color)};"></div>
                             </div>
                         </div>
-                    </div>
-                `;
-            }).join('');
+                    `;
+                }).join('');
+            }
 
-            if (lastEvent && lastEvent.candidateName) {
-                const who = lastEvent.voterName ? `${lastEvent.voterName} проголосовал(а) за` : '+1 голос за';
-                showVoteToast(`🎉 ${who} ${lastEvent.candidateName}!`);
-                addFeedItem(lastEvent);
+            // Экран поздравления победителя (когда админ нажал «КОНЕЦ»)
+            const winOverlay = document.getElementById('winner-overlay');
+            if (cfg.isWinnerScreen && candidates.length > 0) {
+                const winner = candidates[0];
+                const winAvatarEl = document.getElementById('winner-avatar');
+                if (winner.photo) {
+                    winAvatarEl.innerHTML = `<img src="${escapeHtml(winner.photo)}" alt="${escapeHtml(winner.name)}">`;
+                } else {
+                    winAvatarEl.innerHTML = escapeHtml(getInitials(winner.name));
+                }
+                document.getElementById('winner-name').textContent = winner.name;
+                document.getElementById('winner-phrase').textContent = nom.winnerPhrase || `Вы — ${nom.title}!`;
+                const wPct = totalVotes > 0 ? Math.round(((winner.votes || 0) / totalVotes) * 100) : 0;
+                document.getElementById('winner-votes').textContent = `Набрано голосов: ${winner.votes || 0} (${wPct}%)`;
+                spawnConfetti();
+                winOverlay.classList.add('show');
+            } else {
+                winOverlay.classList.remove('show');
+            }
+
+            if (lastEvent && lastEvent.candidateName && !cfg.isWinnerScreen) {
+                showVoteToast(`🎉 +1 голос за ${lastEvent.candidateName}!`);
             }
         }
-
-        let prevVoteCount = null;
-        let lastSeenVoteKeys = new Set();
 
         async function syncFromCloud() {
             try {
                 const cfg = await VotingCloud.getVotingConfig();
-                const votesList = await VotingCloud.getVotesList(cfg.roundId || 'r1');
+                const nominations = cfg.nominations || [];
+                const activeIdx = Math.min(Math.max(0, Number(cfg.activeIndex) || 0), Math.max(0, nominations.length - 1));
+                const nom = nominations[activeIdx] || { title: 'ГОЛОСОВАНИЕ', candidates: [] };
+                const roundId = nom.roundId || nom.id || 'r1';
 
-                // Подсчёт голосов для каждого участника
+                if (lastRoundId !== roundId) {
+                    lastRoundId = roundId;
+                    prevVoteCount = null;
+                    lastSeenVoteKeys.clear();
+                }
+
+                const votesList = await VotingCloud.getVotesList(roundId);
                 const counts = {};
                 votesList.forEach(v => {
                     counts[v.candidateId] = (counts[v.candidateId] || 0) + 1;
                 });
 
-                const stateWithVotes = {
-                    ...cfg,
-                    candidates: (cfg.candidates || []).map(c => ({
+                const nomWithVotes = {
+                    ...nom,
+                    candidates: (nom.candidates || []).map(c => ({
                         ...c,
                         votes: (Number(c.votes) || 0) + (counts[c.id] || 0)
                     }))
                 };
 
-                // Ищем новые голоса для анимации и ленты
                 let newestEvent = null;
                 if (prevVoteCount !== null && votesList.length > 0) {
                     for (let i = votesList.length - 1; i >= 0; i--) {
@@ -800,35 +652,18 @@
                         const k = `${v.candidateId}_${v.deviceId}_${v.createdAt}`;
                         if (!lastSeenVoteKeys.has(k)) {
                             lastSeenVoteKeys.add(k);
-                            const cand = (cfg.candidates || []).find(c => c.id === v.candidateId);
+                            const cand = (nom.candidates || []).find(c => c.id === v.candidateId);
                             if (cand) {
-                                newestEvent = {
-                                    candidateId: cand.id,
-                                    candidateName: cand.name,
-                                    voterName: v.voterName,
-                                    color: cand.color || '#f59e0b'
-                                };
+                                newestEvent = { candidateId: cand.id, candidateName: cand.name };
                             }
                         }
                     }
                 } else {
-                    votesList.forEach(v => {
-                        lastSeenVoteKeys.add(`${v.candidateId}_${v.deviceId}_${v.createdAt}`);
-                    });
-                    // Заполняем стартовую ленту последними 5 голосами
-                    const listEl = document.getElementById('feed-list');
-                    if (votesList.length > 0 && feedEntries.length === 0) {
-                        votesList.slice(0, 5).forEach(v => {
-                            const cand = (cfg.candidates || []).find(c => c.id === v.candidateId);
-                            if (cand) {
-                                addFeedItem({ candidateName: cand.name, voterName: v.voterName, color: cand.color || '#f59e0b' });
-                            }
-                        });
-                    }
+                    votesList.forEach(v => lastSeenVoteKeys.add(`${v.candidateId}_${v.deviceId}_${v.createdAt}`));
                 }
                 prevVoteCount = votesList.length;
 
-                renderState(stateWithVotes, newestEvent);
+                renderState(nomWithVotes, cfg, newestEvent);
 
                 const autoVoteUrl = (cfg.customVoteUrl && cfg.customVoteUrl.trim())
                     ? cfg.customVoteUrl.trim()
@@ -839,13 +674,8 @@
             }
         }
 
-        function init() {
-            syncFromCloud();
-            setInterval(syncFromCloud, 1800);
-        }
-
-        init();
+        syncFromCloud();
+        setInterval(syncFromCloud, 1800);
     </script>
 </body>
-
 </html>

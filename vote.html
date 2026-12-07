@@ -25,18 +25,8 @@
             padding: 20px 16px 40px;
         }
 
-        .wrap {
-            max-width: 520px;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-        }
-
-        .header {
-            text-align: center;
-            padding: 8px 4px;
-        }
+        .wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+        .header { text-align: center; padding: 8px 4px; }
 
         .badge {
             display: inline-block;
@@ -52,7 +42,7 @@
         }
 
         h1 {
-            font-size: 26px;
+            font-size: 25px;
             font-weight: 900;
             background: linear-gradient(90deg, #fff, #fde68a);
             -webkit-background-clip: text;
@@ -60,42 +50,9 @@
             margin-bottom: 6px;
         }
 
-        .subtitle {
-            font-size: 14px;
-            color: var(--dim);
-            line-height: 1.4;
-        }
+        .subtitle { font-size: 14px; color: var(--dim); line-height: 1.4; }
 
-        .voter-box {
-            background: var(--card);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 16px;
-            padding: 12px 14px;
-        }
-        .voter-box label {
-            display: block;
-            font-size: 12px;
-            color: var(--dim);
-            margin-bottom: 6px;
-            font-weight: 600;
-        }
-        .voter-box input {
-            width: 100%;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            color: #fff;
-            border-radius: 12px;
-            padding: 11px 14px;
-            font-size: 15px;
-            outline: none;
-        }
-        .voter-box input:focus { border-color: var(--gold); }
-
-        .list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
+        .list { display: flex; flex-direction: column; gap: 12px; }
 
         .cand-item {
             background: var(--card);
@@ -113,8 +70,8 @@
         }
 
         .avatar {
-            width: 60px;
-            height: 60px;
+            width: 66px;
+            height: 66px;
             border-radius: 16px;
             overflow: hidden;
             flex-shrink: 0;
@@ -122,48 +79,20 @@
             align-items: center;
             justify-content: center;
             font-weight: 900;
-            font-size: 20px;
+            font-size: 22px;
             color: #fff;
             border: 2px solid rgba(255, 255, 255, 0.15);
         }
         .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
         .info { flex: 1; min-width: 0; }
-        .name {
-            font-size: 17px;
-            font-weight: 800;
-            color: #fff;
-            line-height: 1.25;
-        }
-        .role {
-            font-size: 12.5px;
-            color: var(--dim);
-            margin-top: 3px;
-        }
+        .name { font-size: 17px; font-weight: 800; color: #fff; line-height: 1.25; }
+        .role { font-size: 12.5px; color: var(--dim); margin-top: 3px; }
 
-        .mini-bar-wrap {
-            margin-top: 8px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .mini-bar {
-            flex: 1;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 999px;
-            overflow: hidden;
-        }
-        .mini-fill {
-            height: 100%;
-            border-radius: 999px;
-            transition: width 0.5s ease;
-        }
-        .mini-pct {
-            font-size: 12px;
-            font-weight: 800;
-            color: var(--gold-light);
-        }
+        .mini-bar-wrap { margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+        .mini-bar { flex: 1; height: 8px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; }
+        .mini-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+        .mini-pct { font-size: 12px; font-weight: 800; color: var(--gold-light); }
 
         .vote-btn {
             background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
@@ -207,23 +136,50 @@
             text-align: center;
             font-weight: 700;
         }
+
+        .winner-mobile {
+            display: none;
+            background: linear-gradient(145deg, rgba(65, 42, 12, 0.9), rgba(20, 20, 30, 0.95));
+            border: 2px solid #f59e0b;
+            border-radius: 22px;
+            padding: 24px 18px;
+            text-align: center;
+        }
+        .winner-mobile-avatar {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 3px solid #f59e0b;
+            margin: 0 auto 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f59e0b, #7c3aed);
+        }
+        .winner-mobile-avatar img { width: 100%; height: 100%; object-fit: cover; }
     </style>
 </head>
 <body>
     <div class="wrap">
         <div class="header">
-            <div class="badge">✨ ГОЛОСОВАНИЕ ОНЛАЙН</div>
-            <h1 id="title">ГОЛОСОВАНИЕ ВЕЧЕРА</h1>
-            <p id="subtitle" class="subtitle">Выберите своего фаворита и нажмите «Голос»</p>
+            <div id="nom-badge" class="badge">✨ ГОЛОСОВАНИЕ ОНЛАЙН</div>
+            <h1 id="title">ГОЛОСОВАНИЕ</h1>
+            <p id="subtitle" class="subtitle">Выберите участника и нажмите «Голос»</p>
+        </div>
+
+        <div id="winner-mobile" class="winner-mobile">
+            <div style="font-size: 36px; margin-bottom: 6px;">👑</div>
+            <div id="wm-avatar" class="winner-mobile-avatar"></div>
+            <div style="font-size: 13px; color: #fde68a; font-weight: 800; letter-spacing: 1px;">ПОЗДРАВЛЯЕМ ПОБЕДИТЕЛЯ!</div>
+            <div id="wm-name" style="font-size: 24px; font-weight: 900; margin: 6px 0;"></div>
+            <div id="wm-phrase" style="font-size: 15px; color: #fff; font-weight: 700;"></div>
         </div>
 
         <div id="paused-banner" class="paused-banner">⏸️ Голосование сейчас на паузе. Подождите запуска ведущего.</div>
         <div id="done-banner" class="done-banner"></div>
-
-        <div id="voter-box" class="voter-box">
-            <label for="voter-name">Ваше имя (по желанию — появится на большом экране):</label>
-            <input type="text" id="voter-name" maxlength="28" placeholder="Например: Алина">
-        </div>
 
         <div id="cand-list" class="list"></div>
     </div>
@@ -247,41 +203,56 @@
             return parts.slice(0, 2).map(p => p[0] ? p[0].toUpperCase() : '').join('') || '?';
         }
 
-        let currentState = null;
+        let currentCfg = null;
+        let currentNom = null;
         let isSubmitting = false;
 
         function getVotedKey(roundId) {
             return `vote_chosen_${roundId || 'r1'}`;
         }
 
-        function render(state) {
-            currentState = state;
-            document.getElementById('title').textContent = state.title || 'ГОЛОСОВАНИЕ';
-            document.getElementById('subtitle').textContent = state.subtitle || '';
+        function render(nom, cfg) {
+            currentCfg = cfg;
+            currentNom = nom;
+            const roundId = nom.roundId || nom.id || 'r1';
 
-            const pausedBanner = document.getElementById('paused-banner');
-            pausedBanner.style.display = state.isOpen === false ? 'block' : 'none';
+            document.getElementById('nom-badge').textContent = `✨ НОМИНАЦИЯ ${(cfg.activeIndex || 0) + 1} ИЗ ${(cfg.nominations || []).length}`;
+            document.getElementById('title').textContent = nom.title || 'ГОЛОСОВАНИЕ';
+            document.getElementById('subtitle').textContent = nom.subtitle || '';
 
-            const roundKey = getVotedKey(state.roundId);
-            const myVotedId = localStorage.getItem(roundKey);
-            const locked = Boolean(state.oneVotePerDevice && myVotedId);
+            const candidates = nom.candidates || [];
+            const sorted = [...candidates].sort((a, b) => (b.votes || 0) - (a.votes || 0));
 
-            const doneBanner = document.getElementById('done-banner');
-            const voterBox = document.getElementById('voter-box');
-
-            if (locked) {
-                const chosen = (state.candidates || []).find(c => c.id === myVotedId);
-                doneBanner.style.display = 'block';
-                doneBanner.innerHTML = `🎉 Спасибо! Ваш голос учтён${chosen ? ` за <strong>${escapeHtml(chosen.name)}</strong>` : ''}.<br><span style="font-size:13px;opacity:0.85;">Результаты обновляются в реальном времени!</span>`;
-                voterBox.style.display = 'none';
+            const wm = document.getElementById('winner-mobile');
+            if (cfg.isWinnerScreen && sorted.length > 0) {
+                const win = sorted[0];
+                const av = document.getElementById('wm-avatar');
+                av.innerHTML = win.photo ? `<img src="${escapeHtml(win.photo)}">` : escapeHtml(getInitials(win.name));
+                document.getElementById('wm-name').textContent = win.name;
+                document.getElementById('wm-phrase').textContent = nom.winnerPhrase || '';
+                wm.style.display = 'block';
             } else {
-                doneBanner.style.display = 'none';
-                voterBox.style.display = 'block';
+                wm.style.display = 'none';
             }
 
-            const candidates = state.candidates || [];
+            const pausedBanner = document.getElementById('paused-banner');
+            pausedBanner.style.display = (nom.isOpen === false && !cfg.isWinnerScreen) ? 'block' : 'none';
+
+            const roundKey = getVotedKey(roundId);
+            const myVotedId = localStorage.getItem(roundKey);
+            const locked = Boolean(cfg.oneVotePerDevice && myVotedId);
+
+            const doneBanner = document.getElementById('done-banner');
+            if (locked && !cfg.isWinnerScreen) {
+                const chosen = candidates.find(c => c.id === myVotedId);
+                doneBanner.style.display = 'block';
+                doneBanner.innerHTML = `🎉 Спасибо! Ваш голос учтён${chosen ? ` за <strong>${escapeHtml(chosen.name)}</strong>` : ''}.<br><span style="font-size:13px;opacity:0.85;">Когда начнётся следующая номинация — список обновится сам!</span>`;
+            } else {
+                doneBanner.style.display = 'none';
+            }
+
             const totalVotes = candidates.reduce((s, c) => s + (Number(c.votes) || 0), 0);
-            const showResults = state.showResultsOnPhone !== false && (locked || !state.oneVotePerDevice);
+            const showResults = cfg.showResultsOnPhone !== false && (locked || !cfg.oneVotePerDevice || cfg.isWinnerScreen);
 
             const listEl = document.getElementById('cand-list');
             listEl.innerHTML = candidates.map(c => {
@@ -289,7 +260,7 @@
                 const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
                 const color = c.color || '#f59e0b';
                 const isMine = myVotedId === c.id;
-                const disabled = isSubmitting || state.isOpen === false || locked;
+                const disabled = isSubmitting || nom.isOpen === false || locked || cfg.isWinnerScreen;
 
                 const avatarHtml = c.photo
                     ? `<img src="${escapeHtml(c.photo)}" alt="${escapeHtml(c.name)}">`
@@ -319,7 +290,12 @@
         async function refreshCloudState() {
             try {
                 const cfg = await VotingCloud.getVotingConfig();
-                const votesList = await VotingCloud.getVotesList(cfg.roundId || 'r1');
+                const nominations = cfg.nominations || [];
+                const activeIdx = Math.min(Math.max(0, Number(cfg.activeIndex) || 0), Math.max(0, nominations.length - 1));
+                const nom = nominations[activeIdx] || { title: 'ГОЛОСОВАНИЕ', candidates: [] };
+                const roundId = nom.roundId || nom.id || 'r1';
+
+                const votesList = await VotingCloud.getVotesList(roundId);
                 const counts = {};
                 const devId = getDeviceId();
                 let serverVotedCand = null;
@@ -329,32 +305,31 @@
                 });
 
                 if (cfg.oneVotePerDevice && serverVotedCand) {
-                    localStorage.setItem(getVotedKey(cfg.roundId), serverVotedCand);
+                    localStorage.setItem(getVotedKey(roundId), serverVotedCand);
                 }
 
-                const merged = {
-                    ...cfg,
-                    candidates: (cfg.candidates || []).map(c => ({
+                const mergedNom = {
+                    ...nom,
+                    candidates: (nom.candidates || []).map(c => ({
                         ...c,
                         votes: (Number(c.votes) || 0) + (counts[c.id] || 0)
                     }))
                 };
-                render(merged);
+                render(mergedNom, cfg);
             } catch (e) {
                 console.warn('Ошибка обновления:', e);
             }
         }
 
         async function castVote(candidateId) {
-            if (isSubmitting || !currentState) return;
+            if (isSubmitting || !currentNom || !currentCfg) return;
             isSubmitting = true;
-            render(currentState);
+            render(currentNom, currentCfg);
 
-            const voterName = (document.getElementById('voter-name')?.value || '').trim();
             const devId = getDeviceId();
-            const roundId = currentState.roundId || 'r1';
+            const roundId = currentNom.roundId || currentNom.id || 'r1';
             try {
-                if (currentState.oneVotePerDevice) {
+                if (currentCfg.oneVotePerDevice) {
                     const existing = await VotingCloud.getVotesList(roundId);
                     const found = existing.find(v => v.deviceId === devId);
                     if (found) {
@@ -363,19 +338,19 @@
                         return;
                     }
                 }
-                await VotingCloud.castCloudVote(roundId, candidateId, devId, voterName);
+                await VotingCloud.castCloudVote(roundId, candidateId, devId);
                 localStorage.setItem(getVotedKey(roundId), candidateId);
                 await refreshCloudState();
             } catch (e) {
                 alert('Ошибка отправки голоса: ' + e.message);
             } finally {
                 isSubmitting = false;
-                if (currentState) render(currentState);
+                if (currentNom && currentCfg) render(currentNom, currentCfg);
             }
         }
 
         refreshCloudState();
-        setInterval(refreshCloudState, 2500);
+        setInterval(refreshCloudState, 2200);
     </script>
 </body>
 </html>

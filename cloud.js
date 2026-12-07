@@ -1,54 +1,65 @@
-// Общий облачный модуль голосования (работает на GitHub Pages, без Node-сервера)
+// Общий облачный модуль голосования по номинациям (GitHub Pages + Supabase Storage)
 (function (global) {
     const SB_URL = 'https://pegkcclwtwxmngczcqtk.supabase.co';
     const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBlZ2tjY2x3dHd4bW5nY3pjcXRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5NjQ3OTksImV4cCI6MjEwNDU0MDc5OX0.AR2bUswLEm5pJ4ORsfQiNqZMlvcp0b5LhZaMr0FtKew';
     const SB_BUCKET = 'kiosk-media';
-    const CONFIG_PATH = 'voting/config.json';
+    const CONFIG_PATH = 'voting/config_v2.json';
 
     const DEFAULT_CONFIG = {
-        roundId: 'r1',
-        title: 'ГОЛОСОВАНИЕ ВЕЧЕРА',
-        subtitle: 'Отсканируйте QR-код на экране и выберите своего фаворита!',
-        isOpen: true,
+        activeIndex: 0,
+        isWinnerScreen: false,
         oneVotePerDevice: true,
         showResultsOnPhone: true,
         customVoteUrl: '',
-        candidates: [
-            { id: 'cand_1', name: 'Айдай Нурланова', role: 'Номинация: Лучший голос вечера', photo: '', color: '#f59e0b' },
-            { id: 'cand_2', name: 'Тимур Беков', role: 'Номинация: Король танцпола', photo: '', color: '#ec4899' },
-            { id: 'cand_3', name: 'Алина Садыкова', role: 'Номинация: Образ года', photo: '', color: '#38bdf8' },
-            { id: 'cand_4', name: 'Эрлан Асанов', role: 'Номинация: Душа компании', photo: '', color: '#a855f7' }
+        nominations: [
+            {
+                id: 'nom_tamada',
+                roundId: 'nom_tamada_r1',
+                title: 'САМЫЙ ЛУЧШИЙ ТАМАДА',
+                subtitle: 'Отсканируйте QR-код и выберите лучшего ведущего вечера!',
+                winnerPhrase: 'Вы — самый лучший тамада!',
+                isOpen: true,
+                candidates: [
+                    { id: 'cand_1', name: 'Бектемир Ильдарович', role: 'Ведущий и шоумен', photo: '', color: '#f59e0b' },
+                    { id: 'cand_2', name: 'Тимур Беков', role: 'Тамада-импровизатор', photo: '', color: '#ec4899' },
+                    { id: 'cand_3', name: 'Азамат Садыков', role: 'Мастер тостов и юмора', photo: '', color: '#38bdf8' }
+                ]
+            },
+            {
+                id: 'nom_music',
+                roundId: 'nom_music_r1',
+                title: 'ЛУЧШИЙ МУЗЫКАНТ',
+                subtitle: 'Отдайте голос за самое яркое музыкальное выступление!',
+                winnerPhrase: 'Вы — лучший музыкант вечера!',
+                isOpen: true,
+                candidates: [
+                    { id: 'cand_m1', name: 'Айдай Нурланова', role: 'Вокал и эстрада', photo: '', color: '#a855f7' },
+                    { id: 'cand_m2', name: 'Данияр Касымов', role: 'Комуз и живой звук', photo: '', color: '#22c55e' }
+                ]
+            },
+            {
+                id: 'nom_operator',
+                roundId: 'nom_operator_r1',
+                title: 'ЛУЧШИЙ ОПЕРАТОР',
+                subtitle: 'Кто поймал самые крутые кадры сегодняшнего праздника?',
+                winnerPhrase: 'Вы — лучший оператор!',
+                isOpen: true,
+                candidates: [
+                    { id: 'cand_o1', name: 'Эрлан Асанов', role: 'Видеограф', photo: '', color: '#38bdf8' },
+                    { id: 'cand_o2', name: 'Руслан Алиев', role: 'Фотограф и аэросъёмка', photo: '', color: '#f59e0b' }
+                ]
+            }
         ]
     };
-
-    function encodeName(str) {
-        if (!str) return '';
-        try {
-            const bytes = new TextEncoder().encode(str.trim().slice(0, 24));
-            let bin = '';
-            bytes.forEach(b => { bin += String.fromCharCode(b); });
-            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-        } catch (_) { return ''; }
-    }
-
-    function decodeName(b64) {
-        if (!b64) return '';
-        try {
-            let norm = b64.replace(/-/g, '+').replace(/_/g, '/');
-            while (norm.length % 4) norm += '=';
-            const bin = atob(norm);
-            const bytes = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-            return new TextDecoder().decode(bytes);
-        } catch (_) { return ''; }
-    }
 
     async function getVotingConfig() {
         try {
             const r = await fetch(`${SB_URL}/storage/v1/object/public/${SB_BUCKET}/${CONFIG_PATH}?_t=${Date.now()}`, { cache: 'no-store' });
             if (r.ok) {
                 const cfg = await r.json();
-                if (cfg && Array.isArray(cfg.candidates)) return cfg;
+                if (cfg && Array.isArray(cfg.nominations) && cfg.nominations.length > 0) {
+                    return cfg;
+                }
             }
         } catch (_) {}
         return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
@@ -97,17 +108,15 @@
                 return {
                     candidateId: parts[0] || '',
                     deviceId: parts[1] || '',
-                    voterName: decodeName(parts[2] || ''),
                     createdAt: it.created_at || ''
                 };
             });
     }
 
-    async function castCloudVote(roundId, candidateId, deviceId, voterName) {
+    async function castCloudVote(roundId, candidateId, deviceId) {
         const safeCand = String(candidateId).replace(/[^a-zA-Z0-9_-]/g, '_');
         const safeDev = String(deviceId || ('d' + Date.now())).replace(/[^a-zA-Z0-9_-]/g, '_');
-        const safeName = encodeName(voterName || '');
-        const filePath = `voting/votes/${roundId || 'r1'}/${safeCand}__${safeDev}__${safeName}.json`;
+        const filePath = `voting/votes/${roundId || 'r1'}/${safeCand}__${safeDev}.json`;
 
         const r = await fetch(`${SB_URL}/storage/v1/object/${SB_BUCKET}/${filePath}`, {
             method: 'POST',
@@ -117,7 +126,7 @@
                 'Content-Type': 'application/json',
                 'x-upsert': 'true'
             },
-            body: JSON.stringify({ candidateId, deviceId, voterName: (voterName || '').trim(), ts: Date.now() })
+            body: JSON.stringify({ candidateId, deviceId, ts: Date.now() })
         });
         if (!r.ok) throw new Error('Ошибка отправки голоса');
         return true;
