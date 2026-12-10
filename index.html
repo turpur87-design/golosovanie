@@ -5,6 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LIVE Голосование — Экран</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet">
     <script src="./qrcode.min.js"></script>
     <script src="./cloud.js"></script>
     <style>
@@ -377,8 +380,10 @@
         }
 
         .cand-name {
-            font-size: 23px;
-            font-weight: 800;
+            font-family: 'Unbounded', sans-serif;
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
             color: #fff;
             white-space: nowrap;
             overflow: hidden;
@@ -626,8 +631,9 @@
         }
 
         .winner-name {
-            font-size: clamp(36px, 5vw, 68px);
-            font-weight: 900;
+            font-family: 'Unbounded', sans-serif;
+            font-size: clamp(32px, 4.6vw, 62px);
+            font-weight: 800;
             background: linear-gradient(90deg, #ffffff 0%, #fde68a 50%, #f59e0b 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
