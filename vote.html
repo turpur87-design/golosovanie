@@ -171,9 +171,9 @@
         </div>
 
         <div id="winner-mobile" class="winner-mobile">
-            <div style="font-size: 36px; margin-bottom: 6px;">👑</div>
+            <div id="wm-crown" style="font-size: 36px; margin-bottom: 6px;">👑</div>
             <div id="wm-avatar" class="winner-mobile-avatar"></div>
-            <div style="font-size: 13px; color: #fde68a; font-weight: 800; letter-spacing: 1px;">ПОЗДРАВЛЯЕМ ПОБЕДИТЕЛЯ!</div>
+            <div id="wm-title" style="font-size: 13px; color: #fde68a; font-weight: 800; letter-spacing: 1px;">ПОЗДРАВЛЯЕМ ПОБЕДИТЕЛЯ!</div>
             <div id="wm-name" style="font-size: 24px; font-weight: 900; margin: 6px 0;"></div>
             <div id="wm-phrase" style="font-size: 15px; color: #fff; font-weight: 700;"></div>
         </div>
@@ -225,11 +225,26 @@
 
             const wm = document.getElementById('winner-mobile');
             if (cfg.isWinnerScreen && sorted.length > 0) {
-                const win = sorted[0];
+                const topVotes = Number(sorted[0].votes) || 0;
+                const tiedWinners = topVotes > 0 ? sorted.filter(c => (Number(c.votes) || 0) === topVotes) : [sorted[0]];
                 const av = document.getElementById('wm-avatar');
-                av.innerHTML = win.photo ? `<img src="${escapeHtml(win.photo)}">` : escapeHtml(getInitials(win.name));
-                document.getElementById('wm-name').textContent = win.name;
-                document.getElementById('wm-phrase').textContent = nom.winnerPhrase || '';
+                const crownEl = document.getElementById('wm-crown');
+                const titleEl = document.getElementById('wm-title');
+
+                if (tiedWinners.length > 1) {
+                    if (crownEl) crownEl.textContent = '⚔️';
+                    if (titleEl) titleEl.textContent = 'НИЧЬЯ!';
+                    av.innerHTML = '⚖️';
+                    document.getElementById('wm-name').textContent = tiedWinners.map(c => c.name).join(' и ');
+                    document.getElementById('wm-phrase').textContent = `По ${topVotes} гол. — ждите повторный раунд!`;
+                } else {
+                    const win = tiedWinners[0];
+                    if (crownEl) crownEl.textContent = '👑';
+                    if (titleEl) titleEl.textContent = 'ПОЗДРАВЛЯЕМ ПОБЕДИТЕЛЯ!';
+                    av.innerHTML = win.photo ? `<img src="${escapeHtml(win.photo)}">` : escapeHtml(getInitials(win.name));
+                    document.getElementById('wm-name').textContent = win.name;
+                    document.getElementById('wm-phrase').textContent = nom.winnerPhrase || '';
+                }
                 wm.style.display = 'block';
             } else {
                 wm.style.display = 'none';
@@ -243,16 +258,17 @@
             const locked = Boolean(cfg.oneVotePerDevice && myVotedId);
 
             const doneBanner = document.getElementById('done-banner');
+            const totalVotes = candidates.reduce((s, c) => s + (Number(c.votes) || 0), 0);
+            const hideUntilEnd = cfg.hideResultsOnScreen !== false && !cfg.isWinnerScreen;
+            const showResults = !hideUntilEnd && cfg.showResultsOnPhone === true && (locked || !cfg.oneVotePerDevice || cfg.isWinnerScreen);
+
             if (locked && !cfg.isWinnerScreen) {
                 const chosen = candidates.find(c => c.id === myVotedId);
                 doneBanner.style.display = 'block';
-                doneBanner.innerHTML = `🎉 Спасибо! Ваш голос учтён${chosen ? ` за <strong>${escapeHtml(chosen.name)}</strong>` : ''}.<br><span style="font-size:13px;opacity:0.85;">Когда начнётся следующая номинация — список обновится сам!</span>`;
+                doneBanner.innerHTML = `🎉 Спасибо! Ваш голос учтён${chosen ? ` за <strong>${escapeHtml(chosen.name)}</strong>` : ''}.<br><span style="font-size:13px;opacity:0.85;">Всего проголосовало: <strong>${totalVotes}</strong>. Победитель появится на экране!</span>`;
             } else {
                 doneBanner.style.display = 'none';
             }
-
-            const totalVotes = candidates.reduce((s, c) => s + (Number(c.votes) || 0), 0);
-            const showResults = cfg.showResultsOnPhone !== false && (locked || !cfg.oneVotePerDevice || cfg.isWinnerScreen);
 
             const listEl = document.getElementById('cand-list');
             listEl.innerHTML = candidates.map(c => {

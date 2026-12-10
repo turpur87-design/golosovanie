@@ -9,7 +9,8 @@
         activeIndex: 0,
         isWinnerScreen: false,
         oneVotePerDevice: true,
-        showResultsOnPhone: true,
+        hideResultsOnScreen: true,
+        showResultsOnPhone: false,
         customVoteUrl: '',
         customBgUrl: '',
         nominations: [

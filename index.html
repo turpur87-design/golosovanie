@@ -841,20 +841,22 @@
                 statusText.textContent = `НОМИНАЦИЯ ${(cfg.activeIndex || 0) + 1} ИЗ ${(cfg.nominations || []).length} • LIVE`;
             }
 
-            const candidates = [...(nom.candidates || [])].sort((a, b) => (b.votes || 0) - (a.votes || 0));
-            const totalVotes = candidates.reduce((acc, c) => acc + (Number(c.votes) || 0), 0);
+            const sortedCandidates = [...(nom.candidates || [])].sort((a, b) => (b.votes || 0) - (a.votes || 0));
+            const hideScreenResults = cfg.hideResultsOnScreen !== false && !cfg.isWinnerScreen;
+            const candidates = hideScreenResults ? [...(nom.candidates || [])] : sortedCandidates;
+            const totalVotes = sortedCandidates.reduce((acc, c) => acc + (Number(c.votes) || 0), 0);
             document.getElementById('total-votes-num').textContent = totalVotes;
 
             const board = document.getElementById('leaderboard');
             if (candidates.length === 0) {
                 board.innerHTML = '<div class="cand-card"><div class="cand-info"><div class="cand-name">Участники ещё не добавлены</div><div class="cand-role">Откройте Админку в правом верхнем углу и добавьте список имён</div></div></div>';
             } else {
-                const maxVotes = Math.max(1, ...candidates.map(c => Number(c.votes) || 0));
+                const maxVotes = Math.max(1, ...sortedCandidates.map(c => Number(c.votes) || 0));
                 board.innerHTML = candidates.map((c, idx) => {
                     const votes = Number(c.votes) || 0;
                     const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
                     const barWidth = totalVotes > 0 ? Math.max(4, Math.round((votes / maxVotes) * 100)) : 0;
-                    const isNew = lastEvent && lastEvent.candidateId === c.id;
+                    const isNew = !hideScreenResults && lastEvent && lastEvent.candidateId === c.id;
                     const color = c.color || '#f59e0b';
 
                     const avatarHtml = c.photo
@@ -862,7 +864,7 @@
                         : `<span style="background: linear-gradient(135deg, ${escapeHtml(color)}, #1e1b4b); width:100%; height:100%; display:flex; align-items:center; justify-content:center;">${escapeHtml(getInitials(c.name))}</span>`;
 
                     return `
-                        <div class="cand-card ${idx === 0 && votes > 0 ? 'is-leader' : ''} ${isNew ? 'pulse-new' : ''}">
+                        <div class="cand-card ${!hideScreenResults && idx === 0 && votes > 0 ? 'is-leader' : ''} ${isNew ? 'pulse-new' : ''}">
                             <div class="avatar-wrap" style="border-color: ${escapeHtml(color)}88;">${avatarHtml}</div>
                             <div class="cand-info">
                                 <div class="cand-top-row">
@@ -870,14 +872,18 @@
                                         <div class="cand-name">${escapeHtml(c.name)}</div>
                                         ${c.role ? `<div class="cand-role">${escapeHtml(c.role)}</div>` : ''}
                                     </div>
-                                    <div class="cand-stats">
-                                        <span class="cand-votes-num">${votes}</span>
-                                        <span class="cand-pct">${pct}%</span>
+                                    ${hideScreenResults ? '' : `
+                                        <div class="cand-stats">
+                                            <span class="cand-votes-num">${votes}</span>
+                                            <span class="cand-pct">${pct}%</span>
+                                        </div>
+                                    `}
+                                </div>
+                                ${hideScreenResults ? '' : `
+                                    <div class="progress-track">
+                                        <div class="progress-fill" style="width: ${barWidth}%; background: linear-gradient(90deg, ${escapeHtml(color)}, #fde68a); color: ${escapeHtml(color)};"></div>
                                     </div>
-                                </div>
-                                <div class="progress-track">
-                                    <div class="progress-fill" style="width: ${barWidth}%; background: linear-gradient(90deg, ${escapeHtml(color)}, #fde68a); color: ${escapeHtml(color)};"></div>
-                                </div>
+                                `}
                             </div>
                         </div>
                     `;
@@ -886,9 +892,9 @@
 
             // Экран поздравления победителя (когда админ нажал «КОНЕЦ»)
             const winOverlay = document.getElementById('winner-overlay');
-            if (cfg.isWinnerScreen && candidates.length > 0) {
-                const topVotes = Number(candidates[0].votes) || 0;
-                const tiedWinners = topVotes > 0 ? candidates.filter(c => (Number(c.votes) || 0) === topVotes) : [candidates[0]];
+            if (cfg.isWinnerScreen && sortedCandidates.length > 0) {
+                const topVotes = Number(sortedCandidates[0].votes) || 0;
+                const tiedWinners = topVotes > 0 ? sortedCandidates.filter(c => (Number(c.votes) || 0) === topVotes) : [sortedCandidates[0]];
                 const winCrownEl = winOverlay.querySelector('.winner-crown');
                 const winCongratsEl = winOverlay.querySelector('.winner-congrats');
                 const winAvatarEl = document.getElementById('winner-avatar');
@@ -922,7 +928,7 @@
             }
 
             if (lastEvent && lastEvent.candidateName && !cfg.isWinnerScreen) {
-                showVoteToast(`🎉 +1 голос за ${lastEvent.candidateName}!`);
+                showVoteToast(hideScreenResults ? '✨ Принят новый голос!' : `🎉 +1 голос за ${lastEvent.candidateName}!`);
             }
         }
 
