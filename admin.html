@@ -127,10 +127,46 @@
         .photo-pick img { width: 100%; height: 100%; object-fit: cover; }
 
         .status-msg { font-size: 13.5px; font-weight: 700; color: #4ade80; }
+
+        .auth-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(7, 7, 12, 0.96);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 390px;
+            background: rgba(20, 20, 30, 0.95);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            border-radius: 22px;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+        }
     </style>
 </head>
 <body>
-    <div class="wrap">
+    <div id="auth-gate" class="auth-gate">
+        <div class="auth-card">
+            <div style="font-size: 40px; margin-bottom: 10px;">🔐</div>
+            <h2 style="margin-bottom: 6px; font-size: 20px;">Вход в админку</h2>
+            <p style="font-size: 13px; color: var(--dim); margin-bottom: 18px;">Введите пароль ведущего / диджея</p>
+            <div style="display:flex; gap:8px; margin-bottom: 12px;">
+                <input type="password" id="auth-pass-input" placeholder="Пароль" style="flex:1;" onkeydown="if(event.key==='Enter') checkAdminPassword()">
+                <button type="button" class="btn btn-dark" onclick="toggleAuthPassVis()" title="Показать/скрыть">👁️</button>
+            </div>
+            <div id="auth-error" style="display:none; color:#fca5a5; font-size:13px; font-weight:700; margin-bottom:12px;">❌ Неверный пароль</div>
+            <button type="button" class="btn btn-gold" style="width:100%;" onclick="checkAdminPassword()">Войти</button>
+        </div>
+    </div>
+
+    <div class="wrap" id="admin-wrap" style="display:none;">
         <div class="top-bar">
             <h1>⚙️ Пульт управления шоу и номинациями</h1>
             <div class="nav-links">
@@ -712,6 +748,39 @@
             } catch (_) {}
         }
 
+        const ADMIN_PASS = '0501424248';
+        let adminLoaded = false;
+
+        function toggleAuthPassVis() {
+            const inp = document.getElementById('auth-pass-input');
+            if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+        }
+
+        function unlockAdmin() {
+            const gate = document.getElementById('auth-gate');
+            const wrap = document.getElementById('admin-wrap');
+            if (gate) gate.style.display = 'none';
+            if (wrap) wrap.style.display = 'block';
+            if (!adminLoaded) {
+                adminLoaded = true;
+                load();
+            }
+        }
+
+        function checkAdminPassword() {
+            const inp = document.getElementById('auth-pass-input');
+            const err = document.getElementById('auth-error');
+            const val = (inp?.value || '').trim();
+            if (val === ADMIN_PASS) {
+                if (err) err.style.display = 'none';
+                try { sessionStorage.setItem('admin_unlocked_v1', '1'); } catch (_) {}
+                unlockAdmin();
+            } else {
+                if (err) err.style.display = 'block';
+                if (inp) { inp.focus(); inp.select(); }
+            }
+        }
+
         async function load() {
             cfg = await VotingCloud.getVotingConfig();
             renderAdmin();
@@ -720,7 +789,14 @@
             document.getElementById('auto-url-hint').textContent = `Авто-ссылка для QR-кода: ${autoVoteUrl}`;
             setInterval(refreshDjStats, 2000);
         }
-        load();
+
+        try {
+            if (sessionStorage.getItem('admin_unlocked_v1') === '1') {
+                unlockAdmin();
+            } else {
+                setTimeout(() => document.getElementById('auth-pass-input')?.focus(), 100);
+            }
+        } catch (_) {}
     </script>
 </body>
 </html>
