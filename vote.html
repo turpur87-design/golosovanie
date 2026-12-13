@@ -227,31 +227,7 @@
             const sorted = [...candidates].sort((a, b) => (b.votes || 0) - (a.votes || 0));
 
             const wm = document.getElementById('winner-mobile');
-            if (cfg.isWinnerScreen && sorted.length > 0) {
-                const topVotes = Number(sorted[0].votes) || 0;
-                const tiedWinners = topVotes > 0 ? sorted.filter(c => (Number(c.votes) || 0) === topVotes) : [sorted[0]];
-                const av = document.getElementById('wm-avatar');
-                const crownEl = document.getElementById('wm-crown');
-                const titleEl = document.getElementById('wm-title');
-
-                if (tiedWinners.length > 1) {
-                    if (crownEl) crownEl.textContent = '⚔️';
-                    if (titleEl) titleEl.textContent = 'НИЧЬЯ!';
-                    av.innerHTML = '⚖️';
-                    document.getElementById('wm-name').textContent = tiedWinners.map(c => c.name).join(' и ');
-                    document.getElementById('wm-phrase').textContent = `По ${topVotes} гол. — ждите повторный раунд!`;
-                } else {
-                    const win = tiedWinners[0];
-                    if (crownEl) crownEl.textContent = '👑';
-                    if (titleEl) titleEl.textContent = 'ПОЗДРАВЛЯЕМ ПОБЕДИТЕЛЯ!';
-                    av.innerHTML = win.photo ? `<img src="${escapeHtml(win.photo)}">` : escapeHtml(getInitials(win.name));
-                    document.getElementById('wm-name').textContent = win.name;
-                    document.getElementById('wm-phrase').textContent = nom.winnerPhrase || '';
-                }
-                wm.style.display = 'block';
-            } else {
-                wm.style.display = 'none';
-            }
+            if (wm) wm.style.display = 'none';
 
             const pausedBanner = document.getElementById('paused-banner');
             pausedBanner.style.display = (nom.isOpen === false && !cfg.isWinnerScreen) ? 'block' : 'none';
@@ -263,18 +239,22 @@
             const doneBanner = document.getElementById('done-banner');
             const totalVotes = candidates.reduce((s, c) => s + (Number(c.votes) || 0), 0);
             const hideUntilEnd = cfg.hideResultsOnScreen !== false && !cfg.isWinnerScreen;
-            const showResults = !hideUntilEnd && cfg.showResultsOnPhone === true && (locked || !cfg.oneVotePerDevice || cfg.isWinnerScreen);
+            const showResults = cfg.isWinnerScreen || (!hideUntilEnd && cfg.showResultsOnPhone === true && (locked || !cfg.oneVotePerDevice));
 
-            if (locked && !cfg.isWinnerScreen) {
+            if (cfg.isWinnerScreen) {
+                doneBanner.style.display = 'block';
+                doneBanner.innerHTML = `🏁 <strong>Итоги голосования!</strong> Всего голосов: <strong>${totalVotes}</strong>.`;
+            } else if (locked) {
                 const chosen = candidates.find(c => c.id === myVotedId);
                 doneBanner.style.display = 'block';
-                doneBanner.innerHTML = `🎉 Спасибо! Ваш голос учтён${chosen ? ` за <strong>${escapeHtml(chosen.name)}</strong>` : ''}.<br><span style="font-size:13px;opacity:0.85;">Всего проголосовало: <strong>${totalVotes}</strong>. Победитель появится на экране!</span>`;
+                doneBanner.innerHTML = `🎉 Спасибо! Ваш голос учтён${chosen ? ` за <strong>${escapeHtml(chosen.name)}</strong>` : ''}.<br><span style="font-size:13px;opacity:0.85;">Всего проголосовало: <strong>${totalVotes}</strong>. Итоги появятся на экране!</span>`;
             } else {
                 doneBanner.style.display = 'none';
             }
 
+            const displayCandidates = cfg.isWinnerScreen ? sorted : candidates;
             const listEl = document.getElementById('cand-list');
-            listEl.innerHTML = candidates.map(c => {
+            listEl.innerHTML = displayCandidates.map(c => {
                 const votes = Number(c.votes) || 0;
                 const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
                 const color = c.color || '#f59e0b';

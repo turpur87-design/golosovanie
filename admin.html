@@ -162,7 +162,7 @@
             <h2>🎬 Управление эфиром (на большом экране и телефонах)</h2>
             <div class="show-controls">
                 <button type="button" id="btn-finish-nom" class="btn btn-gold" onclick="announceWinner()" style="font-size: 15px; padding: 13px 22px;">
-                    🏆 КОНЕЦ (Поздравить победителя!)
+                    📊 КОНЕЦ (Показать результаты!)
                 </button>
                 <button type="button" class="btn btn-blue" onclick="nextNomination()" style="font-size: 15px; padding: 13px 22px;">
                     ➡️ ДАЛЬШЕ (Следующая номинация)
@@ -456,7 +456,7 @@
             const nom = getActiveNom();
             if (nom) nom.isOpen = false;
             renderAdmin();
-            await saveAll('🏆 Победитель объявлен на большом экране!');
+            await saveAll('📊 Итоги голосования показаны на большом экране!');
         }
 
         async function resumeLiveFromWinner() {

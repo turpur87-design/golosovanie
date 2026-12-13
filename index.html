@@ -839,7 +839,10 @@
 
             const pill = document.getElementById('live-pill');
             const statusText = document.getElementById('live-status-text');
-            if (nom.isOpen === false) {
+            if (cfg.isWinnerScreen) {
+                pill.classList.remove('paused');
+                statusText.textContent = `ИТОГИ ГОЛОСОВАНИЯ • НОМИНАЦИЯ ${(cfg.activeIndex || 0) + 1} ИЗ ${(cfg.nominations || []).length}`;
+            } else if (nom.isOpen === false) {
                 pill.classList.add('paused');
                 statusText.textContent = 'ПАУЗА • ГОЛОСОВАНИЕ ВРЕМЕННО ОСТАНОВЛЕНО';
             } else {
@@ -858,11 +861,13 @@
                 board.innerHTML = '<div class="cand-card"><div class="cand-info"><div class="cand-name">Участники ещё не добавлены</div><div class="cand-role">Откройте Админку в правом верхнем углу и добавьте список имён</div></div></div>';
             } else {
                 const maxVotes = Math.max(1, ...sortedCandidates.map(c => Number(c.votes) || 0));
+                const topVotes = sortedCandidates.length > 0 ? (Number(sortedCandidates[0].votes) || 0) : 0;
                 board.innerHTML = candidates.map((c, idx) => {
                     const votes = Number(c.votes) || 0;
                     const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
                     const barWidth = totalVotes > 0 ? Math.max(4, Math.round((votes / maxVotes) * 100)) : 0;
                     const isNew = !hideScreenResults && lastEvent && lastEvent.candidateId === c.id;
+                    const isLeader = !hideScreenResults && topVotes > 0 && votes === topVotes;
                     const color = c.color || '#f59e0b';
 
                     const avatarHtml = c.photo
@@ -870,7 +875,7 @@
                         : `<span style="background: linear-gradient(135deg, ${escapeHtml(color)}, #1e1b4b); width:100%; height:100%; display:flex; align-items:center; justify-content:center;">${escapeHtml(getInitials(c.name))}</span>`;
 
                     return `
-                        <div class="cand-card ${!hideScreenResults && idx === 0 && votes > 0 ? 'is-leader' : ''} ${isNew ? 'pulse-new' : ''}">
+                        <div class="cand-card ${isLeader ? 'is-leader' : ''} ${isNew ? 'pulse-new' : ''}">
                             <div class="avatar-wrap" style="border-color: ${escapeHtml(color)}88;">${avatarHtml}</div>
                             <div class="cand-info">
                                 <div class="cand-top-row">
@@ -896,42 +901,9 @@
                 }).join('');
             }
 
-            // Экран поздравления победителя (когда админ нажал «КОНЕЦ»)
+            // В конце показываем итоговый список голосов на основном экране вместо модального поздравления
             const winOverlay = document.getElementById('winner-overlay');
-            if (cfg.isWinnerScreen && sortedCandidates.length > 0) {
-                const topVotes = Number(sortedCandidates[0].votes) || 0;
-                const tiedWinners = topVotes > 0 ? sortedCandidates.filter(c => (Number(c.votes) || 0) === topVotes) : [sortedCandidates[0]];
-                const winCrownEl = winOverlay.querySelector('.winner-crown');
-                const winCongratsEl = winOverlay.querySelector('.winner-congrats');
-                const winAvatarEl = document.getElementById('winner-avatar');
-
-                if (tiedWinners.length > 1) {
-                    if (winCrownEl) winCrownEl.textContent = '⚔️';
-                    if (winCongratsEl) winCongratsEl.textContent = 'НИЧЬЯ!';
-                    winAvatarEl.innerHTML = '⚖️';
-                    document.getElementById('winner-name').textContent = tiedWinners.map(c => c.name).join(' и ');
-                    document.getElementById('winner-phrase').textContent = 'Равное количество голосов! Объявляем повторный раунд';
-                    const wPct = totalVotes > 0 ? Math.round((topVotes / totalVotes) * 100) : 0;
-                    document.getElementById('winner-votes').textContent = `У каждого по ${topVotes} гол. (${wPct}%)`;
-                } else {
-                    const winner = tiedWinners[0];
-                    if (winCrownEl) winCrownEl.textContent = '👑';
-                    if (winCongratsEl) winCongratsEl.textContent = 'ПОЗДРАВЛЯЕМ!';
-                    if (winner.photo) {
-                        winAvatarEl.innerHTML = `<img src="${escapeHtml(winner.photo)}" alt="${escapeHtml(winner.name)}">`;
-                    } else {
-                        winAvatarEl.innerHTML = escapeHtml(getInitials(winner.name));
-                    }
-                    document.getElementById('winner-name').textContent = winner.name;
-                    document.getElementById('winner-phrase').textContent = nom.winnerPhrase || `Вы — ${nom.title}!`;
-                    const wPct = totalVotes > 0 ? Math.round(((winner.votes || 0) / totalVotes) * 100) : 0;
-                    document.getElementById('winner-votes').textContent = `Набрано голосов: ${winner.votes || 0} (${wPct}%)`;
-                    spawnConfetti();
-                }
-                winOverlay.classList.add('show');
-            } else {
-                winOverlay.classList.remove('show');
-            }
+            if (winOverlay) winOverlay.classList.remove('show');
 
             if (lastEvent && lastEvent.candidateName && !cfg.isWinnerScreen) {
                 showVoteToast(hideScreenResults ? '✨ Принят новый голос!' : `🎉 +1 голос за ${lastEvent.candidateName}!`);
