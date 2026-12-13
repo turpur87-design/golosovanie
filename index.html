@@ -256,6 +256,9 @@
             flex: 1;
             align-items: start;
         }
+        .main-grid.results-wide {
+            grid-template-columns: 1fr;
+        }
 
         @media (max-width: 1080px) {
             .main-grid {
@@ -852,6 +855,10 @@
 
             const sortedCandidates = [...(nom.candidates || [])].sort((a, b) => (b.votes || 0) - (a.votes || 0));
             const hideScreenResults = cfg.hideResultsOnScreen !== false && !cfg.isWinnerScreen;
+            const mainGrid = document.querySelector('.main-grid');
+            const sidePanel = document.querySelector('.side-panel');
+            if (mainGrid) mainGrid.classList.toggle('results-wide', Boolean(cfg.isWinnerScreen));
+            if (sidePanel) sidePanel.style.display = cfg.isWinnerScreen ? 'none' : '';
             const candidates = hideScreenResults ? [...(nom.candidates || [])] : sortedCandidates;
             const totalVotes = sortedCandidates.reduce((acc, c) => acc + (Number(c.votes) || 0), 0);
             document.getElementById('total-votes-num').textContent = totalVotes;
