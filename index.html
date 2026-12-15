@@ -661,6 +661,60 @@
             font-weight: 700;
         }
 
+        /* НИЖНЯЯ ПАНЕЛЬ СПОНСОРОВ */
+        .sponsors-bar {
+            margin-top: 20px;
+            padding: 14px 22px;
+            background: rgba(16, 16, 26, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 20px;
+            backdrop-filter: blur(14px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            overflow: hidden;
+        }
+        .sponsors-bar.show { display: flex; }
+        .sponsors-title {
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold-light);
+            opacity: 0.9;
+        }
+        .sponsors-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+        .sponsors-marquee-wrap {
+            width: 100%;
+            overflow: hidden;
+            mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+        }
+        .sponsors-marquee-track {
+            display: flex;
+            align-items: center;
+            width: max-content;
+            animation: sponsorMarquee 22s linear infinite;
+        }
+        @keyframes sponsorMarquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .sponsor-logo-img {
+            width: auto;
+            max-width: 260px;
+            object-fit: contain;
+            display: block;
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.45));
+        }
+
         .confetti-piece {
             position: absolute;
             width: 12px;
@@ -729,6 +783,11 @@
                 </div>
             </aside>
         </div>
+
+        <footer id="sponsors-bar" class="sponsors-bar">
+            <div id="sponsors-title" class="sponsors-title"></div>
+            <div id="sponsors-content" style="width:100%;"></div>
+        </footer>
     </div>
 
     <!-- Торжественный экран победителя -->
@@ -835,8 +894,54 @@
             }
         }
 
+        let lastSponsorsSig = '';
+        function renderSponsors(cfg) {
+            const bar = document.getElementById('sponsors-bar');
+            const titleEl = document.getElementById('sponsors-title');
+            const contentEl = document.getElementById('sponsors-content');
+            if (!bar || !titleEl || !contentEl) return;
+
+            const title = (cfg.sponsorTitle || '').trim();
+            const logos = Array.isArray(cfg.sponsorLogos) ? cfg.sponsorLogos.filter(Boolean) : [];
+            const h = Math.min(140, Math.max(24, Number(cfg.sponsorLogoHeight) || 56));
+            const gap = Math.min(90, Math.max(12, Number(cfg.sponsorGap) || 36));
+            const marquee = Boolean(cfg.sponsorMarquee) && logos.length > 1;
+
+            const sig = JSON.stringify({ title, logos, h, gap, marquee });
+            if (sig === lastSponsorsSig) return;
+            lastSponsorsSig = sig;
+
+            if (!title && logos.length === 0) {
+                bar.classList.remove('show');
+                return;
+            }
+            bar.classList.add('show');
+            titleEl.style.display = title ? 'block' : 'none';
+            titleEl.textContent = title;
+
+            if (logos.length === 0) {
+                contentEl.innerHTML = '';
+                return;
+            }
+
+            const imgsHtml = logos.map(url => `<img src="${escapeHtml(url)}" class="sponsor-logo-img" style="height:${h}px;" alt="Спонсор">`).join('');
+            if (marquee) {
+                const dur = Math.max(12, logos.length * 4);
+                contentEl.innerHTML = `
+                    <div class="sponsors-marquee-wrap">
+                        <div class="sponsors-marquee-track" style="gap:${gap}px; padding-right:${gap}px; animation-duration:${dur}s;">
+                            ${imgsHtml}${imgsHtml}
+                        </div>
+                    </div>
+                `;
+            } else {
+                contentEl.innerHTML = `<div class="sponsors-row" style="gap:16px ${gap}px;">${imgsHtml}</div>`;
+            }
+        }
+
         function renderState(nom, cfg, lastEvent) {
             applyBackground(cfg.customBgUrl);
+            renderSponsors(cfg);
             document.getElementById('event-title').textContent = nom.title || 'ГОЛОСОВАНИЕ';
             document.getElementById('event-subtitle').textContent = nom.subtitle || '';
 

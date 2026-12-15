@@ -447,6 +447,56 @@
             </div>
             <button type="button" class="btn btn-gold" onclick="saveAll()">💾 Сохранить общие настройки</button>
         </div>
+
+        <!-- СПОНСОРЫ ВНИЗУ LED-ЭКРАНА -->
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                <h2 style="margin:0;">🤝 Спонсоры внизу LED-экрана (текст + PNG логотипы)</h2>
+                <label class="btn btn-green" style="margin:0;">
+                    ➕ Загрузить PNG логотипы
+                    <input type="file" accept="image/*" multiple style="display:none;" onchange="uploadSponsorLogos(event)">
+                </label>
+            </div>
+
+            <div class="field">
+                <label>Заголовок над логотипами (или текст спонсоров, можно оставить пустым):</label>
+                <input type="text" id="cfg-sponsor-title" placeholder="Например: СПОНСОРЫ МЕРОПРИЯТИЯ"
+                    oninput="cfg.sponsorTitle = this.value; renderSponsorsPreview();">
+            </div>
+
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:14px;">
+                <div>
+                    <label style="display:flex; justify-content:space-between; font-size:12px; color:var(--dim); font-weight:700; margin-bottom:6px;">
+                        <span>Размер (высота логотипов):</span>
+                        <span id="lbl-sponsor-h" style="color:var(--gold-light);">56 px</span>
+                    </label>
+                    <input type="range" id="rng-sponsor-h" min="24" max="140" step="2" value="56" style="width:100%; accent-color:#f59e0b;"
+                        oninput="cfg.sponsorLogoHeight = Number(this.value); document.getElementById('lbl-sponsor-h').textContent = this.value + ' px'; renderSponsorsPreview();">
+                </div>
+                <div>
+                    <label style="display:flex; justify-content:space-between; font-size:12px; color:var(--dim); font-weight:700; margin-bottom:6px;">
+                        <span>Расстояние между логотипами:</span>
+                        <span id="lbl-sponsor-gap" style="color:var(--gold-light);">36 px</span>
+                    </label>
+                    <input type="range" id="rng-sponsor-gap" min="12" max="90" step="2" value="36" style="width:100%; accent-color:#38bdf8;"
+                        oninput="cfg.sponsorGap = Number(this.value); document.getElementById('lbl-sponsor-gap').textContent = this.value + ' px'; renderSponsorsPreview();">
+                </div>
+            </div>
+
+            <div class="checks" style="margin-top:0;">
+                <label class="check-row"><input type="checkbox" id="cfg-sponsor-marquee" onchange="cfg.sponsorMarquee = this.checked;"> Плавная бегущая строка (если логотипов много)</label>
+            </div>
+
+            <div id="sponsors-editor-list" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;"></div>
+
+            <div style="background:rgba(0,0,0,0.45); border:1px solid var(--border); border-radius:14px; padding:14px; text-align:center; margin-bottom:14px;">
+                <div style="font-size:11px; color:var(--dim); margin-bottom:8px; text-transform:uppercase; letter-spacing:1px;">Предпросмотр на экране</div>
+                <div id="sponsors-preview-title" style="font-size:12px; font-weight:800; letter-spacing:1.5px; color:var(--gold-light); margin-bottom:8px;"></div>
+                <div id="sponsors-preview-row" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center;"></div>
+            </div>
+
+            <button type="button" class="btn btn-gold" onclick="saveAll('🤝 Спонсоры сохранены и обновлены на экране!')">💾 Сохранить спонсоров на экран</button>
+        </div>
     </div>
 
     <script>
@@ -521,6 +571,90 @@
                     <button type="button" class="btn btn-danger" onclick="removeCandidate(${i})">🗑️</button>
                 </div>
             `).join('');
+
+            renderSponsorsEditor();
+        }
+
+        function renderSponsorsEditor() {
+            const titleEl = document.getElementById('cfg-sponsor-title');
+            const hEl = document.getElementById('rng-sponsor-h');
+            const gapEl = document.getElementById('rng-sponsor-gap');
+            const marqEl = document.getElementById('cfg-sponsor-marquee');
+            if (titleEl) titleEl.value = cfg.sponsorTitle || '';
+            const h = Number(cfg.sponsorLogoHeight) || 56;
+            const gap = Number(cfg.sponsorGap) || 36;
+            if (hEl) { hEl.value = h; document.getElementById('lbl-sponsor-h').textContent = h + ' px'; }
+            if (gapEl) { gapEl.value = gap; document.getElementById('lbl-sponsor-gap').textContent = gap + ' px'; }
+            if (marqEl) marqEl.checked = Boolean(cfg.sponsorMarquee);
+
+            const logos = Array.isArray(cfg.sponsorLogos) ? cfg.sponsorLogos : [];
+            const listEl = document.getElementById('sponsors-editor-list');
+            if (listEl) {
+                listEl.innerHTML = logos.map((url, idx) => `
+                    <div style="background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:12px; padding:8px; display:flex; flex-direction:column; align-items:center; gap:6px;">
+                        <img src="${escapeAttr(url)}" style="height:44px; max-width:120px; object-fit:contain;">
+                        <div style="display:flex; gap:4px;">
+                            <button type="button" class="btn btn-dark" style="padding:4px 8px; font-size:11px;" onclick="moveSponsorLogo(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>←</button>
+                            <button type="button" class="btn btn-dark" style="padding:4px 8px; font-size:11px;" onclick="moveSponsorLogo(${idx}, 1)" ${idx === logos.length - 1 ? 'disabled' : ''}>→</button>
+                            <button type="button" class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="removeSponsorLogo(${idx})">✕</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            renderSponsorsPreview();
+        }
+
+        function renderSponsorsPreview() {
+            const title = (cfg.sponsorTitle || '').trim();
+            const logos = Array.isArray(cfg.sponsorLogos) ? cfg.sponsorLogos : [];
+            const h = Number(cfg.sponsorLogoHeight) || 56;
+            const gap = Number(cfg.sponsorGap) || 36;
+            const tEl = document.getElementById('sponsors-preview-title');
+            const rEl = document.getElementById('sponsors-preview-row');
+            if (tEl) {
+                tEl.style.display = title ? 'block' : 'none';
+                tEl.textContent = title;
+            }
+            if (rEl) {
+                rEl.style.gap = `12px ${gap}px`;
+                rEl.innerHTML = logos.length
+                    ? logos.map(u => `<img src="${escapeAttr(u)}" style="height:${h}px; width:auto; max-width:200px; object-fit:contain;">`).join('')
+                    : '<span style="font-size:12px; color:var(--dim);">Логотипы не загружены</span>';
+            }
+        }
+
+        async function uploadSponsorLogos(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+            const st = document.getElementById('save-status');
+            if (st) st.textContent = `⏳ Загрузка логотипов (${files.length})...`;
+            if (!Array.isArray(cfg.sponsorLogos)) cfg.sponsorLogos = [];
+            try {
+                for (const f of files) {
+                    const url = await VotingCloud.uploadSponsorLogo(f);
+                    cfg.sponsorLogos.push(url);
+                }
+                renderSponsorsEditor();
+                if (st) st.textContent = '✅ Логотипы загружены! Нажмите «Сохранить спонсоров».';
+            } catch (err) {
+                alert('Ошибка загрузки логотипа: ' + err.message);
+                if (st) st.textContent = '';
+            }
+            event.target.value = '';
+        }
+
+        function moveSponsorLogo(idx, delta) {
+            const arr = cfg.sponsorLogos || [];
+            const next = idx + delta;
+            if (next < 0 || next >= arr.length) return;
+            [arr[idx], arr[next]] = [arr[next], arr[idx]];
+            renderSponsorsEditor();
+        }
+
+        function removeSponsorLogo(idx) {
+            if (!Array.isArray(cfg.sponsorLogos)) return;
+            cfg.sponsorLogos.splice(idx, 1);
+            renderSponsorsEditor();
         }
 
         async function selectNomination(idx) {
@@ -819,6 +953,10 @@
             cfg.hideResultsOnScreen = document.getElementById('cfg-hide-screen').checked;
             cfg.oneVotePerDevice = document.getElementById('cfg-one-vote').checked;
             cfg.showResultsOnPhone = document.getElementById('cfg-show-phone').checked;
+            cfg.sponsorTitle = (document.getElementById('cfg-sponsor-title')?.value || '').trim();
+            cfg.sponsorLogoHeight = Number(document.getElementById('rng-sponsor-h')?.value) || 56;
+            cfg.sponsorGap = Number(document.getElementById('rng-sponsor-gap')?.value) || 36;
+            cfg.sponsorMarquee = Boolean(document.getElementById('cfg-sponsor-marquee')?.checked);
 
             try {
                 cfg = await VotingCloud.saveVotingConfig(cfg);

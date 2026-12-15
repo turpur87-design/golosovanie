@@ -13,6 +13,11 @@
         showResultsOnPhone: false,
         customVoteUrl: '',
         customBgUrl: '',
+        sponsorTitle: '',
+        sponsorLogos: [],
+        sponsorLogoHeight: 56,
+        sponsorGap: 36,
+        sponsorMarquee: false,
         nominations: [
             {
                 id: 'nom_tamada',
@@ -150,11 +155,30 @@
         return `${SB_URL}/storage/v1/object/public/${SB_BUCKET}/${filePath}`;
     }
 
+    async function uploadSponsorLogo(file) {
+        const mime = file.type || 'image/png';
+        const ext = mime.includes('svg') ? 'svg' : (mime.includes('webp') ? 'webp' : (mime.includes('jpeg') || mime.includes('jpg') ? 'jpg' : 'png'));
+        const filePath = `voting/photos/sponsor_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.${ext}`;
+        const r = await fetch(`${SB_URL}/storage/v1/object/${SB_BUCKET}/${filePath}`, {
+            method: 'POST',
+            headers: {
+                'apikey': SB_KEY,
+                'Authorization': `Bearer ${SB_KEY}`,
+                'Content-Type': mime,
+                'x-upsert': 'true'
+            },
+            body: file
+        });
+        if (!r.ok) throw new Error('Ошибка загрузки логотипа');
+        return `${SB_URL}/storage/v1/object/public/${SB_BUCKET}/${filePath}`;
+    }
+
     global.VotingCloud = {
         getVotingConfig,
         saveVotingConfig,
         getVotesList,
         castCloudVote,
-        uploadCandidatePhoto
+        uploadCandidatePhoto,
+        uploadSponsorLogo
     };
 })(window);
