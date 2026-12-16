@@ -590,18 +590,38 @@
             const logos = Array.isArray(cfg.sponsorLogos) ? cfg.sponsorLogos : [];
             const listEl = document.getElementById('sponsors-editor-list');
             if (listEl) {
-                listEl.innerHTML = logos.map((url, idx) => `
-                    <div style="background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:12px; padding:8px; display:flex; flex-direction:column; align-items:center; gap:6px;">
-                        <img src="${escapeAttr(url)}" style="height:44px; max-width:120px; object-fit:contain;">
-                        <div style="display:flex; gap:4px;">
-                            <button type="button" class="btn btn-dark" style="padding:4px 8px; font-size:11px;" onclick="moveSponsorLogo(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>←</button>
-                            <button type="button" class="btn btn-dark" style="padding:4px 8px; font-size:11px;" onclick="moveSponsorLogo(${idx}, 1)" ${idx === logos.length - 1 ? 'disabled' : ''}>→</button>
-                            <button type="button" class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="removeSponsorLogo(${idx})">✕</button>
+                listEl.innerHTML = logos.map((item, idx) => {
+                    const url = typeof item === 'string' ? item : (item && item.url ? item.url : '');
+                    const itemH = Math.min(180, Math.max(20, Number((typeof item === 'object' && item.height) ? item.height : h)));
+                    return `
+                        <div style="background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:12px; padding:10px; display:flex; flex-direction:column; align-items:center; gap:8px;">
+                            <img src="${escapeAttr(url)}" style="height:44px; max-width:130px; object-fit:contain;">
+                            <div style="display:flex; align-items:center; gap:4px; font-size:11.5px; font-weight:700;">
+                                <button type="button" class="btn btn-dark" style="padding:3px 8px; font-size:12px;" onclick="changeSponsorLogoSize(${idx}, -4)" title="Уменьшить">−</button>
+                                <span style="min-width:42px; text-align:center; color:var(--gold-light);">${itemH} px</span>
+                                <button type="button" class="btn btn-dark" style="padding:3px 8px; font-size:12px;" onclick="changeSponsorLogoSize(${idx}, 4)" title="Увеличить">+</button>
+                            </div>
+                            <div style="display:flex; gap:4px;">
+                                <button type="button" class="btn btn-dark" style="padding:4px 8px; font-size:11px;" onclick="moveSponsorLogo(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>←</button>
+                                <button type="button" class="btn btn-dark" style="padding:4px 8px; font-size:11px;" onclick="moveSponsorLogo(${idx}, 1)" ${idx === logos.length - 1 ? 'disabled' : ''}>→</button>
+                                <button type="button" class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="removeSponsorLogo(${idx})">✕</button>
+                            </div>
                         </div>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
             }
             renderSponsorsPreview();
+        }
+
+        function changeSponsorLogoSize(idx, delta) {
+            if (!Array.isArray(cfg.sponsorLogos) || !cfg.sponsorLogos[idx]) return;
+            const defaultH = Number(cfg.sponsorLogoHeight) || 56;
+            const cur = cfg.sponsorLogos[idx];
+            const url = typeof cur === 'string' ? cur : cur.url;
+            const curH = typeof cur === 'object' && cur.height ? Number(cur.height) : defaultH;
+            const nextH = Math.min(180, Math.max(20, curH + delta));
+            cfg.sponsorLogos[idx] = { url, height: nextH };
+            renderSponsorsEditor();
         }
 
         function renderSponsorsPreview() {
@@ -618,7 +638,11 @@
             if (rEl) {
                 rEl.style.gap = `12px ${gap}px`;
                 rEl.innerHTML = logos.length
-                    ? logos.map(u => `<img src="${escapeAttr(u)}" style="height:${h}px; width:auto; max-width:200px; object-fit:contain;">`).join('')
+                    ? logos.map(item => {
+                        const url = typeof item === 'string' ? item : (item && item.url ? item.url : '');
+                        const itemH = Math.min(180, Math.max(20, Number((typeof item === 'object' && item.height) ? item.height : h)));
+                        return `<img src="${escapeAttr(url)}" style="height:${itemH}px; width:auto; max-width:340px; object-fit:contain;">`;
+                    }).join('')
                     : '<span style="font-size:12px; color:var(--dim);">Логотипы не загружены</span>';
             }
         }

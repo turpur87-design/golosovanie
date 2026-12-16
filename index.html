@@ -707,7 +707,7 @@
         }
         .sponsor-logo-img {
             width: auto;
-            max-width: 260px;
+            max-width: 380px;
             object-fit: contain;
             display: block;
             filter: drop-shadow(0 4px 12px rgba(0,0,0,0.45));
@@ -922,7 +922,12 @@
                 return;
             }
 
-            const imgsHtml = logos.map(url => `<img src="${escapeHtml(url)}" class="sponsor-logo-img" style="height:${h}px;" alt="Спонсор">`).join('');
+            const imgsHtml = logos.map(item => {
+                const itemUrl = typeof item === 'string' ? item : (item && item.url ? item.url : '');
+                if (!itemUrl) return '';
+                const itemH = Math.min(180, Math.max(20, Number((typeof item === 'object' && item.height) ? item.height : h)));
+                return `<img src="${escapeHtml(itemUrl)}" class="sponsor-logo-img" style="height:${itemH}px;" alt="Спонсор">`;
+            }).join('');
             if (marquee) {
                 const dur = Math.max(12, logos.length * 4);
                 contentEl.innerHTML = `
